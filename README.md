@@ -1,0 +1,83 @@
+# Signal Forge API Examples
+
+Copy-paste **Python, Node.js, and cURL** examples for Signal Forge APIs: AI product photo background removal, signup email risk detection, domain security audits, PDF to Markdown conversion, and Shopify and WooCommerce price monitoring.
+
+Use **RapidAPI** to call an API directly from your application. Use **Apify** to process batches in the cloud, schedule recurring jobs, or run the same tools without writing code.
+
+## RapidAPI APIs
+
+| API | What it does | Examples |
+| --- | --- | --- |
+| [AI Product Photo Studio](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) | AI background removal and Amazon/Shopify product photos | [Starter kit](ecommerce-product-photo-studio/README.md) |
+| [Signup Fraud and Email Risk](https://rapidapi.com/signalforgehq1/api/signal-forge-signup-fraud-and-email-risk-api) | Disposable email and signup risk checks | [Starter kit](signup-fraud-email-risk/README.md) |
+| [Domain Email Security and SSL Audit](https://rapidapi.com/signalforgehq1/api/signal-forge-domain-email-security-and-ssl-audit-api) | SPF, DMARC, DKIM, SSL, and security headers | [Starter kit](domain-security-ssl-audit/README.md) |
+| [PDF to Markdown and Table Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-pdf-to-markdown-and-table-extractor) | PDF text, Markdown, and tables for RAG | [Starter kit](pdf-to-markdown-tables/README.md) |
+| [Shopify and WooCommerce Product Price](https://rapidapi.com/signalforgehq1/api/signal-forge-shopify-and-woocommerce-product-price-api) | Store catalogs, prices, variants, and stock | [Starter kit](shopify-woocommerce-price-monitor/README.md) |
+| [Website Tech Stack and Ad Pixel Detector](https://rapidapi.com/signalforgehq1/api/signal-forge-website-tech-stack-and-ad-pixel-detector) | Website technologies, advertising pixels, and Shopify apps | — |
+| [Greenhouse, Lever, and Ashby Jobs](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api) | Job listings and hiring changes from career sites | — |
+| [Website Contact Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor) | Public business emails, phones, addresses, and social profiles | — |
+
+### RapidAPI monthly pricing
+
+| API | Basic | Pro | Ultra | Mega |
+| --- | --- | --- | --- | --- |
+| [AI Product Photo Studio](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) | $0 / 10 requests | $19 / 500 requests | $49 / 2,000 requests | $149 / 10,000 requests |
+| [Signup Fraud and Email Risk](https://rapidapi.com/signalforgehq1/api/signal-forge-signup-fraud-and-email-risk-api) | $0 / 50 requests | $9 / 2,500 requests | $29 / 15,000 requests | $79 / 75,000 requests |
+| [Domain Email Security and SSL Audit](https://rapidapi.com/signalforgehq1/api/signal-forge-domain-email-security-and-ssl-audit-api) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
+| [PDF to Markdown and Table Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-pdf-to-markdown-and-table-extractor) | $0 / 10 requests | $9 / 500 requests | $29 / 2,500 requests | $79 / 10,000 requests |
+| [Shopify and WooCommerce Product Price](https://rapidapi.com/signalforgehq1/api/signal-forge-shopify-and-woocommerce-product-price-api) | $0 / 20 requests | $9 / 750 requests | $29 / 3,500 requests | $79 / 15,000 requests |
+| [Website Tech Stack and Ad Pixel Detector](https://rapidapi.com/signalforgehq1/api/signal-forge-website-tech-stack-and-ad-pixel-detector) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
+| [Greenhouse, Lever, and Ashby Jobs](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
+| [Website Contact Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
+
+Each API has its own subscription. All plans have monthly hard limits with no overage charges.
+
+## Apify Actors
+
+| Actor | Pay-per-event price (USD) | Examples |
+| --- | --- | --- |
+| [AI E-commerce Product Photo Studio - Amazon & Shopify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.005 — actor start; $0.04 — product photo processed | [Starter kit](ecommerce-product-photo-studio/README.md#batch-processing-with-apify) |
+| [PDF to Markdown & Table Extractor - Text, JSON for RAG](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $0.003 — PDF extracted | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
+| [Shopify & WooCommerce Catalog and Price Monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.0008 — product monitored | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
+| [Website Tech Stack & Ad Pixel Detector](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $0.0018 — website analyzed | — |
+| [Career Site Jobs Monitor - Greenhouse, Lever & Ashby](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $0.0015 — job listing | — |
+
+The Photo Studio start event is charged per GB of Actor memory, with a minimum of one event. Failed images are free.
+
+### Ready-to-run Apify example tasks
+
+- [Amazon Main Image White Background Generator](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio/examples/amazon-main-white-background-photo)
+- [Shopify 1:1 Studio Product Photo Generator](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio/examples/shopify-square-studio-product-photo)
+- [Batch Transparent PNG Product Cutout](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio/examples/transparent-png-product-cutout)
+- [PDF Table to Markdown & JSON Extractor for RAG / LLMs](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor/examples/pdf-tables-to-markdown-json-rag)
+- [Batch Convert PDF Reports to Markdown for AI](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor/examples/batch-pdf-reports-to-markdown)
+- [Shopify Competitor Price & Stock Monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor/examples/shopify-competitor-price-stock-monitor)
+
+## Quick start
+
+```bash
+git clone https://github.com/signalforge-hq1/signalforge-examples.git
+cd signalforge-examples/ecommerce-product-photo-studio
+
+export RAPIDAPI_KEY="YOUR_RAPIDAPI_KEY"
+python3 rapidapi.py
+```
+
+Or run a batch on Apify:
+
+```bash
+export APIFY_TOKEN="YOUR_APIFY_TOKEN"
+node apify-batch.mjs
+```
+
+- Python 3.9 or later and Node.js 18 or later. The examples use only standard libraries.
+- cURL 7.76 or later for the shell scripts.
+- Subscribe to each RapidAPI API you want to use. Every API listed above has a free Basic plan.
+- Keep keys in environment variables. Do not commit them to source control.
+- Output files are saved in the example folder's `output/` directory, which Git ignores.
+
+Pricing was checked on December 27, 2026. See the linked listing for current pricing and limits.
+
+## License
+
+The example code in this repository is available under the [MIT License](LICENSE). Sample images and documents remain subject to their respective owners' terms.
