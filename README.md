@@ -1,5 +1,9 @@
 # Signal Forge API Examples
 
+![Before and after: original backpack upload turned into a 2000 × 2000 pure-white Amazon main image](ecommerce-product-photo-studio/assets/backpack-before-after.jpg)
+
+**AI Product Photo Studio:** turn raw product photos into Amazon, Shopify, and eBay listing images. See the [Photo Studio starter kit](ecommerce-product-photo-studio/README.md), including curl, Python, and Node.js quick starts and importable [n8n workflows](ecommerce-product-photo-studio/automation/n8n/) and a [Make.com blueprint](ecommerce-product-photo-studio/automation/make/).
+
 Copy-paste **Python, Node.js, and cURL** examples for Signal Forge APIs: AI product photo background removal, signup email risk detection, domain security audits, PDF to Markdown conversion, and Shopify and WooCommerce price monitoring.
 
 Use **RapidAPI** to call an API directly from your application. Use **Apify** to process batches in the cloud, schedule recurring jobs, or run the same tools without writing code.

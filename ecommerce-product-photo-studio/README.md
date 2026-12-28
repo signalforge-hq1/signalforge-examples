@@ -1,10 +1,124 @@
 # AI Product Photo Background Removal for Amazon and Shopify
 
+![Before and after: original backpack upload turned into a 2000 × 2000 pure-white Amazon main image with a soft studio shadow](assets/backpack-before-after.jpg)
+
 Remove product photo backgrounds with AI and save marketplace-ready images with an automated Amazon and Shopify compliance report.
 
-**[Get a RapidAPI key for this API](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api)** · [All Signal Forge APIs](../README.md)
+| Before: original upload | After: Amazon main image |
+| --- | --- |
+| ![Original backpack product photo, 418 × 597](assets/backpack-before.png) | ![Amazon main image output, 2000 × 2000 on pure white with a soft studio shadow](assets/backpack-after-amazon.jpg) |
 
-## Quick start
+**Use it for**
+
+- **Amazon main-image compliance:** 2000 × 2000, pure white, centered, with an automated compliance report.
+- **Shopify white-background photos:** consistent 2048 × 2048 square images for product grids.
+- **Batch catalogs:** up to 100 images per Apify run, scheduled or triggered from n8n and Make.com.
+
+**[Run it on Apify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio)** · [Get a RapidAPI key](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) · [All Signal Forge APIs](../README.md)
+
+## Pricing
+
+| Where | Price |
+| --- | --- |
+| [Apify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.04 per processed image + $0.005 per run start. 10 images in one run cost $0.405. Failed images are free. |
+| [RapidAPI](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) | Basic $0 / 10 requests, Pro $19 / 500, Ultra $49 / 2,000, Mega $149 / 10,000 per month. |
+
+## Quick start with Apify (curl, Python, Node.js)
+
+The n8n and Make.com templates below use the same Apify endpoint, so usage is billed through your Apify account.
+
+```bash
+export APIFY_TOKEN="YOUR_APIFY_TOKEN"
+
+curl --fail-with-body --silent --show-error \
+  -X POST "https://api.apify.com/v2/acts/signalforge_hq~ai-ecommerce-product-photo-studio/run-sync-get-dataset-items?maxTotalChargeUsd=1" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "imageUrls": ["https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png"],
+    "preset": "amazon_main",
+    "shadow": "soft_drop",
+    "outputFormat": "jpeg"
+  }'
+```
+
+The response is a JSON array. Each item includes `processedImageUrl` (the finished image), `status`, `amazonCompliant`, and `shopifyCompliant`. The synchronous call waits up to 300 seconds.
+
+Python 3.9+ (standard library only):
+
+```python
+import json, os, urllib.request
+
+body = {
+    "imageUrls": ["https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png"],
+    "preset": "amazon_main",
+    "shadow": "soft_drop",
+    "outputFormat": "jpeg",
+}
+req = urllib.request.Request(
+    "https://api.apify.com/v2/acts/signalforge_hq~ai-ecommerce-product-photo-studio/run-sync-get-dataset-items?maxTotalChargeUsd=1",
+    data=json.dumps(body).encode(),
+    headers={"Authorization": "Bearer " + os.environ["APIFY_TOKEN"], "Content-Type": "application/json"},
+    method="POST",
+)
+with urllib.request.urlopen(req, timeout=300) as response:
+    for item in json.load(response):
+        print(item["status"], item.get("processedImageUrl"), "Amazon:", item.get("amazonCompliant"))
+```
+
+Node.js 18+:
+
+```javascript
+const response = await fetch(
+  "https://api.apify.com/v2/acts/signalforge_hq~ai-ecommerce-product-photo-studio/run-sync-get-dataset-items?maxTotalChargeUsd=1",
+  {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + process.env.APIFY_TOKEN,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      imageUrls: ["https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png"],
+      preset: "amazon_main",
+      shadow: "soft_drop",
+      outputFormat: "jpeg",
+    }),
+    signal: AbortSignal.timeout(300000),
+  },
+);
+if (!response.ok) throw new Error("Apify HTTP " + response.status + ": " + (await response.text()));
+for (const item of await response.json()) {
+  console.log(item.status, item.processedImageUrl, "Amazon:", item.amazonCompliant);
+}
+```
+
+Save the Node.js snippet as an `.mjs` file, or add `"type": "module"` to `package.json`.
+
+To download every finished image from a larger batch, use [`apify_batch.py`](apify_batch.py) or [`apify-batch.mjs`](apify-batch.mjs).
+
+## No-code automation templates
+
+Import one of these files, add your Apify token, and connect Google Drive or Shopify. Each template calls the Apify Actor, so processed images are billed through Apify.
+
+| Template | What it does | File |
+| --- | --- | --- |
+| n8n: Google Drive | New image in a Drive folder → Amazon main image → saved back to Drive | [google-drive-new-image-to-amazon-photo.json](automation/n8n/google-drive-new-image-to-amazon-photo.json) |
+| n8n: Shopify | New Shopify product → its images become Amazon main images → saved to Drive | [shopify-new-product-to-amazon-photos.json](automation/n8n/shopify-new-product-to-amazon-photos.json) |
+| Make.com | Webhook with `image_url` → Amazon main image → saved to Drive | [product-image-url-to-amazon-photo.blueprint.json](automation/make/product-image-url-to-amazon-photo.blueprint.json) |
+
+**n8n:** open a workflow, use the menu → **Import from File**, then follow the setup notes on the canvas. On the *Photo Studio (Apify)* node, create a Header Auth credential with name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. For the Drive template, share the watched folder as "Anyone with the link can view", because Photo Studio downloads images from public links.
+
+**Make.com:** create a scenario, open the menu → **Import Blueprint**, and choose the file. Create the webhook, replace `YOUR_APIFY_TOKEN` in the HTTP module's Authorization header, and connect Google Drive on the upload module. To start from Google Drive or Shopify instead of a webhook, replace the webhook with **Google Drive > Watch files in a folder** or **Shopify > Watch products**, and map the image URL (for Drive, a public download link such as `https://drive.google.com/uc?export=download&id=FILE_ID`; for Shopify, the product image `src`) into the HTTP body field `image_url`.
+
+Send a test payload to the Make webhook:
+
+```bash
+curl -X POST "YOUR_MAKE_WEBHOOK_URL" \
+  -H "Content-Type: application/json" \
+  -d '{"image_url": "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png", "filename": "backpack"}'
+```
+
+## Quick start with RapidAPI
 
 Requires Python 3.9+, Node.js 18+, or cURL 7.76+. No package installation is needed. Subscribe to a plan on the API page, including the free Basic plan, and copy your key.
 
@@ -28,7 +142,7 @@ python3 rapidapi.py "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png"
 node rapidapi.mjs "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png"
 ```
 
-## Copy-paste cURL request
+## Copy-paste cURL request (RapidAPI)
 
 ```bash
 curl --fail-with-body --silent --show-error \
@@ -110,5 +224,6 @@ python3 apify_batch.py "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.pn
 - **HTTP 401 or 403:** Check that your key is correct and that you subscribed to this specific API.
 - **HTTP 429:** You reached a rate limit or your monthly quota. Check your plan usage before retrying.
 - **HTTP 400 or 422:** Read the error message and check the input fields. Use direct public URLs for images and PDFs.
+- **Apify HTTP 408:** The synchronous run exceeded 300 seconds. Start the run asynchronously with [`apify_batch.py`](apify_batch.py) instead.
 
 The examples do not automatically retry requests, which avoids accidentally using additional quota.

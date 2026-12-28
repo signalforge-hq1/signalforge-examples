@@ -1,0 +1,246 @@
+{
+  "name": "New Google Drive product image to Amazon-ready photo (Signal Forge Photo Studio)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New Google Drive product image to Amazon-ready photo\n\nWatches a Google Drive folder. When a new image is added, it sends the image to **Signal Forge AI E-commerce Product Photo Studio** on Apify and saves the Amazon main image (2000 x 2000, pure white) to an output folder in Google Drive.\n\n### Setup\n1. Create a **Header Auth** credential on *Photo Studio (Apify)*: Name `Authorization`, Value `Bearer YOUR_APIFY_TOKEN`. Token: https://console.apify.com/settings/integrations\n2. Connect Google Drive on *New product image in Drive* and *Save to Google Drive*.\n3. In *New product image in Drive*, choose the folder where you drop raw product photos.\n4. In *Save to Google Drive*, choose the output folder.\n5. Share the watched folder as **Anyone with the link can view**. Photo Studio downloads each image from a public link, so private files fail.\n6. Test with one image, then activate the workflow.\n\n### Cost\nApify bills $0.04 per processed image plus $0.005 per run start. `maxTotalChargeUsd=1` caps each run at $1. Failed images are free.\n\n### Options\nEach result also includes `amazonCompliant`, `shopifyCompliant`, and `complianceDetails`. Change `preset` in *Photo Studio (Apify)* to `shopify_square`, `ebay_listing`, `instagram_post`, `transparent_cutout`, or `custom`.",
+        "height": 760,
+        "width": 540
+      },
+      "id": "f01048dd-3e06-4745-9e47-b2e6b8ea0a12",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "1735d7aa-3316-4b2b-b36e-e8a5446b3827",
+      "name": "New product image in Drive",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aae4d7f6-af79-46be-95da-4edd75eb6f91",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "image/",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "383029b1-3253-4a7a-a36b-7d1dcd1638e8",
+      "name": "Is an image?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/signalforge_hq~ai-ecommerce-product-photo-studio/run-sync-get-dataset-items?maxTotalChargeUsd=1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ imageUrls: ['https://drive.google.com/uc?export=download&id=' + $('New product image in Drive').item.json.id], preset: 'amazon_main', shadow: 'soft_drop', outputFormat: 'jpeg' }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "e4f3edf8-721f-463b-8d8d-7e151aa96e8e",
+      "name": "Photo Studio (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "298f33dd-44cd-4a2f-a339-29ea79ef5add",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "347e457a-3871-4dd1-8f3f-8a558c8c2cf3",
+      "name": "Processed OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.processedImageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "d2767a5e-3ed8-44d4-ae64-9bbc392418df",
+      "name": "Download Amazon-ready image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ ($('New product image in Drive').item.json.name || 'product').replace(/\\.[^.]+$/, '') }}-amazon-main.jpg",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "options": {}
+      },
+      "id": "12ffa1c5-cb91-4551-8ada-7ac9cbd90f0c",
+      "name": "Save to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "New product image in Drive": {
+      "main": [
+        [
+          {
+            "node": "Is an image?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is an image?": {
+      "main": [
+        [
+          {
+            "node": "Photo Studio (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo Studio (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Processed OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processed OK?": {
+      "main": [
+        [
+          {
+            "node": "Download Amazon-ready image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Amazon-ready image": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

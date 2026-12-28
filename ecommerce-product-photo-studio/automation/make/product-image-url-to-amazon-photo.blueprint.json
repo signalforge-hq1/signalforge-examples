@@ -1,0 +1,164 @@
+{
+  "name": "New product image URL to Amazon-ready photo (Signal Forge Photo Studio)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "gzip": true,
+        "timeout": "300",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true,
+        "url": "https://api.apify.com/v2/acts/signalforge_hq~ai-ecommerce-product-photo-studio/run-sync-get-dataset-items?maxTotalChargeUsd=1",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer YOUR_APIFY_TOKEN"
+          },
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "data": "{\"imageUrls\": [\"{{1.image_url}}\"], \"preset\": \"amazon_main\", \"shadow\": \"soft_drop\", \"outputFormat\": \"jpeg\"}",
+        "parseResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{2.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "gzip": true,
+        "timeout": "300",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true,
+        "url": "{{3.processedImageUrl}}",
+        "method": "get",
+        "headers": [],
+        "bodyType": "",
+        "parseResponse": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0
+        }
+      },
+      "filter": {
+        "name": "Processed OK",
+        "conditions": [
+          [
+            {
+              "a": "{{3.status}}",
+              "o": "text:equal",
+              "b": "ok"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "module": "google-drive:uploadAFile",
+      "version": 4,
+      "parameters": {},
+      "mapper": {
+        "select": "value",
+        "filename": "amazon-main-{{3.kvStoreKey}}",
+        "data": "{{4.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": false,
+      "slots": null,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  }
+}

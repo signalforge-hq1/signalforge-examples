@@ -1,0 +1,232 @@
+{
+  "name": "New Shopify product images to Amazon-ready photos (Signal Forge Photo Studio)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New Shopify product to Amazon-ready photos in Google Drive\n\nStarts when a product is created in Shopify. It collects the product image URLs (Shopify CDN links are public), sends them in one batch to **Signal Forge AI E-commerce Product Photo Studio** on Apify, and saves each Amazon main image (2000 x 2000, pure white) to Google Drive.\n\n### Setup\n1. Connect Shopify on *New Shopify product* (product creation).\n2. Create a **Header Auth** credential on *Photo Studio (Apify)*: Name `Authorization`, Value `Bearer YOUR_APIFY_TOKEN`. Token: https://console.apify.com/settings/integrations\n3. Connect Google Drive on *Save to Google Drive* and choose the output folder.\n4. Test with a new product that has images, then activate.\n\nThis workflow saves copies to Google Drive. It does not change the images on your Shopify product.\n\n### Cost\nApify bills $0.04 per processed image plus $0.005 per run start. A product with 4 images costs $0.165. `maxTotalChargeUsd=1` caps each run at $1. Up to 100 images per product are sent.\n\n### Options\nChange `preset` in *Photo Studio (Apify)* to `shopify_square`, `ebay_listing`, `instagram_post`, `transparent_cutout`, or `custom`.",
+        "height": 720,
+        "width": 540
+      },
+      "id": "829526f1-94ab-42a4-84f3-aadbae8b2fcb",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "topic": "products/create"
+      },
+      "id": "db8951f7-6a11-4a08-b4f5-356e29fe25b6",
+      "name": "New Shopify product",
+      "type": "n8n-nodes-base.shopifyTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dc38f473-906b-4146-8ac2-e2faf0e42514",
+              "leftValue": "={{ ($json.images || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "49e0b67a-5d08-4626-8bc9-5e353ff35332",
+      "name": "Has images?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/signalforge_hq~ai-ecommerce-product-photo-studio/run-sync-get-dataset-items?maxTotalChargeUsd=1",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ imageUrls: $json.images.map(i => i.src).filter(Boolean).slice(0, 100), preset: 'amazon_main', shadow: 'soft_drop', outputFormat: 'jpeg' }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "d8c54507-442b-4a63-b725-b942a0429187",
+      "name": "Photo Studio (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e6a620d3-b530-4c82-a55d-ee8f1aa3b214",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "caa6bf81-24b9-484f-b294-09e307c0d8ba",
+      "name": "Processed OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.processedImageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "d10e0b78-9cd1-4c48-acf9-d831f6ce02f9",
+      "name": "Download Amazon-ready image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ ($('New Shopify product').item.json.handle || 'product') + '-' + ($('Processed OK?').item.json.kvStoreKey || 'photo.jpg') }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "options": {}
+      },
+      "id": "955e0e16-d8d2-4506-b4bc-38b6d30fa0fc",
+      "name": "Save to Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "New Shopify product": {
+      "main": [
+        [
+          {
+            "node": "Has images?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has images?": {
+      "main": [
+        [
+          {
+            "node": "Photo Studio (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo Studio (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Processed OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processed OK?": {
+      "main": [
+        [
+          {
+            "node": "Download Amazon-ready image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Amazon-ready image": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
