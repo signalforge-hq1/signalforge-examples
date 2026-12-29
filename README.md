@@ -8,6 +8,8 @@ Copy-paste **Python, Node.js, and cURL** examples for Signal Forge APIs: AI prod
 
 Use **RapidAPI** to call an API directly from your application. Use **Apify** to process batches in the cloud, schedule recurring jobs, or run the same tools without writing code.
 
+Website: [Signal Forge](https://signal-forge-92ab.apps.grok.bot/)
+
 ## RapidAPI APIs
 
 | API | What it does | Examples |
