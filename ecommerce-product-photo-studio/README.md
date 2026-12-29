@@ -159,6 +159,57 @@ curl --fail-with-body --silent --show-error \
 }'
 ```
 
+## Copy-paste Python request
+
+Python 3.9+, standard library only:
+
+```python
+import json, os, urllib.request
+
+HOST = "signal-forge-e-commerce-product-photo-studio-api.p.rapidapi.com"
+payload = {
+  "image_url": "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png",
+  "preset": "amazon_main",
+  "shadow": True,
+  "output_format": "jpeg",
+  "response_mode": "json"
+}
+request = urllib.request.Request(
+    "https://" + HOST + "/v1/photo/process",
+    data=json.dumps(payload).encode(),
+    headers={"Content-Type": "application/json", "X-RapidAPI-Key": os.environ["RAPIDAPI_KEY"], "X-RapidAPI-Host": HOST},
+    method="POST",
+)
+with urllib.request.urlopen(request, timeout=120) as response:
+    print(json.dumps(json.load(response), indent=2))
+```
+
+## Copy-paste JavaScript request
+
+Node.js 18+, no dependencies. Save the Node.js snippet as an `.mjs` file, or add `"type": "module"` to `package.json`.
+
+```javascript
+const HOST = "signal-forge-e-commerce-product-photo-studio-api.p.rapidapi.com";
+const response = await fetch("https://" + HOST + "/v1/photo/process", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "X-RapidAPI-Key": process.env.RAPIDAPI_KEY,
+    "X-RapidAPI-Host": HOST,
+  },
+  body: JSON.stringify({
+  "image_url": "https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png",
+  "preset": "amazon_main",
+  "shadow": true,
+  "output_format": "jpeg",
+  "response_mode": "json"
+}),
+  signal: AbortSignal.timeout(120000),
+});
+if (!response.ok) throw new Error("HTTP " + response.status + ": " + (await response.text()));
+console.log(JSON.stringify(await response.json(), null, 2));
+```
+
 ## Usage notes
 
 | Preset | Output |

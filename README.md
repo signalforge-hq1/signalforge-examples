@@ -17,9 +17,9 @@ Use **RapidAPI** to call an API directly from your application. Use **Apify** to
 | [Domain Email Security and SSL Audit](https://rapidapi.com/signalforgehq1/api/signal-forge-domain-email-security-and-ssl-audit-api) | SPF, DMARC, DKIM, SSL, and security headers | [Starter kit](domain-security-ssl-audit/README.md) |
 | [PDF to Markdown and Table Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-pdf-to-markdown-and-table-extractor) | PDF text, Markdown, and tables for RAG | [Starter kit](pdf-to-markdown-tables/README.md) |
 | [Shopify and WooCommerce Product Price](https://rapidapi.com/signalforgehq1/api/signal-forge-shopify-and-woocommerce-product-price-api) | Store catalogs, prices, variants, and stock | [Starter kit](shopify-woocommerce-price-monitor/README.md) |
-| [Website Tech Stack and Ad Pixel Detector](https://rapidapi.com/signalforgehq1/api/signal-forge-website-tech-stack-and-ad-pixel-detector) | Website technologies, advertising pixels, and Shopify apps | — |
-| [Greenhouse, Lever, and Ashby Jobs](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api) | Job listings and hiring changes from career sites | — |
-| [Website Contact Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor) | Public business emails, phones, addresses, and social profiles | — |
+| [Website Tech Stack and Ad Pixel Detector](https://rapidapi.com/signalforgehq1/api/signal-forge-website-tech-stack-and-ad-pixel-detector) | Website technologies, advertising pixels, and Shopify apps | [Starter kit](website-tech-stack-detector/README.md) |
+| [Greenhouse, Lever, and Ashby Jobs](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api) | Job listings and hiring changes from career sites | [Starter kit](career-site-jobs-monitor/README.md) |
+| [Website Contact Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor) | Public business emails, phones, addresses, and social profiles | [Starter kit](website-contact-extractor/README.md) |
 
 ### RapidAPI monthly pricing
 
@@ -43,10 +43,16 @@ Each API has its own subscription. All plans have monthly hard limits with no ov
 | [AI E-commerce Product Photo Studio - Amazon & Shopify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.005 — actor start; $0.04 — product photo processed | [Starter kit](ecommerce-product-photo-studio/README.md#batch-processing-with-apify) |
 | [PDF to Markdown & Table Extractor - Text, JSON for RAG](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $0.003 — PDF extracted | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
 | [Shopify & WooCommerce Catalog and Price Monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.0008 — product monitored | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
-| [Website Tech Stack & Ad Pixel Detector](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $0.0018 — website analyzed | — |
-| [Career Site Jobs Monitor - Greenhouse, Lever & Ashby](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $0.0015 — job listing | — |
+| [Website Tech Stack & Ad Pixel Detector](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $0.0018 — website analyzed | [Starter kit](website-tech-stack-detector/README.md#batch-processing-with-apify) |
+| [Career Site Jobs Monitor - Greenhouse, Lever & Ashby](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $0.0015 — job listing | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
 
 The Photo Studio start event is charged per GB of Actor memory, with a minimum of one event. Failed images are free.
+
+Each starter kit README has copy-paste **curl, Python, and JavaScript** requests for RapidAPI, and, where the tool is also on Apify, for the Apify Actor.
+
+### Cold starts
+
+The RapidAPI backend runs on a free host that sleeps after about 15 minutes without traffic. The first request after an idle period can take up to about a minute, and Photo Studio can take longer while its GPU container starts. If a first request times out, wait a few seconds and send it again. A scheduled GitHub Actions workflow in this repository ([keep-render-warm.yml](.github/workflows/keep-render-warm.yml)) pings the backend health check every 12 minutes to reduce cold starts.
 
 ### Ready-to-run Apify example tasks
 

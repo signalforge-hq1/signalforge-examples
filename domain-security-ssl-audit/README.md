@@ -43,6 +43,53 @@ curl --fail-with-body --silent --show-error \
 }'
 ```
 
+## Copy-paste Python request
+
+Python 3.9+, standard library only:
+
+```python
+import json, os, urllib.request
+
+HOST = "signal-forge-domain-email-security-and-ssl-audit-api.p.rapidapi.com"
+payload = {
+  "domain": "example.com",
+  "check_ssl": True,
+  "check_headers": True
+}
+request = urllib.request.Request(
+    "https://" + HOST + "/v1/security/domain",
+    data=json.dumps(payload).encode(),
+    headers={"Content-Type": "application/json", "X-RapidAPI-Key": os.environ["RAPIDAPI_KEY"], "X-RapidAPI-Host": HOST},
+    method="POST",
+)
+with urllib.request.urlopen(request, timeout=120) as response:
+    print(json.dumps(json.load(response), indent=2))
+```
+
+## Copy-paste JavaScript request
+
+Node.js 18+, no dependencies. Save the Node.js snippet as an `.mjs` file, or add `"type": "module"` to `package.json`.
+
+```javascript
+const HOST = "signal-forge-domain-email-security-and-ssl-audit-api.p.rapidapi.com";
+const response = await fetch("https://" + HOST + "/v1/security/domain", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "X-RapidAPI-Key": process.env.RAPIDAPI_KEY,
+    "X-RapidAPI-Host": HOST,
+  },
+  body: JSON.stringify({
+  "domain": "example.com",
+  "check_ssl": true,
+  "check_headers": true
+}),
+  signal: AbortSignal.timeout(120000),
+});
+if (!response.ok) throw new Error("HTTP " + response.status + ": " + (await response.text()));
+console.log(JSON.stringify(await response.json(), null, 2));
+```
+
 ## Usage notes
 
 The response includes `data.security_score` (0–100), `data.grade`, `data.ssl`, `data.dns`, `data.http_headers`, and `data.recommendations`.

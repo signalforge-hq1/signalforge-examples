@@ -45,6 +45,57 @@ curl --fail-with-body --silent --show-error \
 }'
 ```
 
+## Copy-paste Python request
+
+Python 3.9+, standard library only:
+
+```python
+import json, os, urllib.request
+
+HOST = "signal-forge-pdf-to-markdown-and-table-extractor.p.rapidapi.com"
+payload = {
+  "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+  "pageRange": "1-3",
+  "maxPages": 3,
+  "extractTables": True,
+  "tableMode": "lines"
+}
+request = urllib.request.Request(
+    "https://" + HOST + "/v1/pdf/extract",
+    data=json.dumps(payload).encode(),
+    headers={"Content-Type": "application/json", "X-RapidAPI-Key": os.environ["RAPIDAPI_KEY"], "X-RapidAPI-Host": HOST},
+    method="POST",
+)
+with urllib.request.urlopen(request, timeout=120) as response:
+    print(json.dumps(json.load(response), indent=2))
+```
+
+## Copy-paste JavaScript request
+
+Node.js 18+, no dependencies. Save the Node.js snippet as an `.mjs` file, or add `"type": "module"` to `package.json`.
+
+```javascript
+const HOST = "signal-forge-pdf-to-markdown-and-table-extractor.p.rapidapi.com";
+const response = await fetch("https://" + HOST + "/v1/pdf/extract", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "X-RapidAPI-Key": process.env.RAPIDAPI_KEY,
+    "X-RapidAPI-Host": HOST,
+  },
+  body: JSON.stringify({
+  "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+  "pageRange": "1-3",
+  "maxPages": 3,
+  "extractTables": true,
+  "tableMode": "lines"
+}),
+  signal: AbortSignal.timeout(120000),
+});
+if (!response.ok) throw new Error("HTTP " + response.status + ": " + (await response.text()));
+console.log(JSON.stringify(await response.json(), null, 2));
+```
+
 ## Usage notes
 
 RapidAPI accepts one PDF per request and extracts up to 20 pages. Apify processes batches and extracts up to 200 pages per PDF.
@@ -69,6 +120,80 @@ Pass one or more URLs to override the sample input:
 
 ```bash
 python3 apify_batch.py "https://www.irs.gov/pub/irs-pdf/f1040es.pdf"
+```
+
+### Copy-paste Apify requests (curl, Python, JavaScript)
+
+The synchronous call waits for the run to finish (up to 300 seconds) and returns the dataset items as a JSON array. `maxTotalChargeUsd` caps what one run can cost.
+
+```bash
+export APIFY_TOKEN="YOUR_APIFY_TOKEN"
+
+curl --fail-with-body --silent --show-error \
+  -X POST "https://api.apify.com/v2/acts/signalforge_hq~pdf-tables-markdown-extractor/run-sync-get-dataset-items?maxTotalChargeUsd=0.10" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pdfUrls": [
+      "https://www.irs.gov/pub/irs-pdf/f1040es.pdf"
+    ],
+    "pageRange": "1-3",
+    "maxPages": 3,
+    "maxFiles": 1,
+    "extractTables": true,
+    "tableMode": "lines"
+  }'
+```
+
+Python 3.9+:
+
+```python
+import json, os, urllib.request
+
+body = {
+  "pdfUrls": [
+    "https://www.irs.gov/pub/irs-pdf/f1040es.pdf"
+  ],
+  "pageRange": "1-3",
+  "maxPages": 3,
+  "maxFiles": 1,
+  "extractTables": True,
+  "tableMode": "lines"
+}
+request = urllib.request.Request(
+    "https://api.apify.com/v2/acts/signalforge_hq~pdf-tables-markdown-extractor/run-sync-get-dataset-items?maxTotalChargeUsd=0.10",
+    data=json.dumps(body).encode(),
+    headers={"Authorization": "Bearer " + os.environ["APIFY_TOKEN"], "Content-Type": "application/json"},
+    method="POST",
+)
+with urllib.request.urlopen(request, timeout=300) as response:
+    for item in json.load(response):
+        print(json.dumps(item, ensure_ascii=False))
+```
+
+Node.js 18+. Save the Node.js snippet as an `.mjs` file, or add `"type": "module"` to `package.json`.
+
+```javascript
+const response = await fetch(
+  "https://api.apify.com/v2/acts/signalforge_hq~pdf-tables-markdown-extractor/run-sync-get-dataset-items?maxTotalChargeUsd=0.10",
+  {
+    method: "POST",
+    headers: { Authorization: "Bearer " + process.env.APIFY_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({
+  "pdfUrls": [
+    "https://www.irs.gov/pub/irs-pdf/f1040es.pdf"
+  ],
+  "pageRange": "1-3",
+  "maxPages": 3,
+  "maxFiles": 1,
+  "extractTables": true,
+  "tableMode": "lines"
+}),
+    signal: AbortSignal.timeout(300000),
+  },
+);
+if (!response.ok) throw new Error("Apify HTTP " + response.status + ": " + (await response.text()));
+for (const item of await response.json()) console.log(JSON.stringify(item));
 ```
 
 ### Ready-to-run Apify examples
