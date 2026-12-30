@@ -44,6 +44,7 @@ def main():
     "https://jobs.ashbyhq.com/linear"
   ],
   "maxJobs": 10,
+  "maxJobsPerBoard": 3,
   "includeDescriptions": false
 }""")
     if len(sys.argv) > 1:

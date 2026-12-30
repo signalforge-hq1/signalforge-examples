@@ -1,0 +1,89 @@
+{
+  "data": {
+    "inputUrl": "https://example.com",
+    "url": "https://example.com/",
+    "domain": "example.com",
+    "status": "success",
+    "hasContacts": true,
+    "name": "Acme Studio",
+    "description": "Acme Studio designs websites.",
+    "emails": [
+      "hello@example.com"
+    ],
+    "phones": [
+      "+12125550198"
+    ],
+    "phoneDetails": [
+      {
+        "e164": "+12125550198",
+        "international": "+1 212-555-0198",
+        "extension": null
+      }
+    ],
+    "socialProfiles": {
+      "linkedin": [],
+      "x": [],
+      "instagram": [],
+      "facebook": [],
+      "youtube": [],
+      "tiktok": [],
+      "github": []
+    },
+    "additionalSocialProfiles": [],
+    "addresses": [
+      {
+        "formatted": "100 Main Street, Seattle, WA, 98101, US",
+        "streetAddress": "100 Main Street",
+        "addressLocality": "Seattle",
+        "addressRegion": "WA",
+        "postalCode": "98101",
+        "addressCountry": "US"
+      }
+    ],
+    "organization": {
+      "name": "Acme Studio",
+      "type": "Organization"
+    },
+    "contactForms": [],
+    "emailDomainChecks": [],
+    "contactSources": [
+      {
+        "type": "email",
+        "value": "hello@example.com",
+        "urls": [
+          "https://example.com/contact"
+        ]
+      },
+      {
+        "type": "phone",
+        "value": "+12125550198",
+        "urls": [
+          "https://example.com/contact"
+        ]
+      },
+      {
+        "type": "address",
+        "value": "100 Main Street, Seattle, WA, 98101, US",
+        "urls": [
+          "https://example.com/contact"
+        ]
+      }
+    ],
+    "pagesCrawled": [
+      "https://example.com/",
+      "https://example.com/contact"
+    ],
+    "errors": [],
+    "filtered": {
+      "email": 0,
+      "phone": 0,
+      "reasons": {}
+    },
+    "durationSecs": 0.054,
+    "scrapedAt": "2026-12-27T03:16:50.132595+00:00"
+  },
+  "meta": {
+    "requestId": "6f1c2a9e8b7d4c3a9e8f7d6c5b4a3210",
+    "durationMs": 840
+  }
+}

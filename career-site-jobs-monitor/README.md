@@ -107,6 +107,8 @@ To monitor changes on RapidAPI, send `includeSnapshot: true`, save `data.snapsho
 
 ## Batch processing with Apify
 
+Apify `maxJobs` is the total limit across all companies in a run. The Apify examples below also set `maxJobsPerBoard` to 3 so the results include jobs from each of the three platforms. Remove `maxJobsPerBoard` or set it to 0 to remove the per-board limit.
+
 Open [this Actor on Apify](https://apify.com/signalforge_hq/career-site-jobs-monitor) to run it without code, or call it from code. The synchronous call waits for the run to finish (up to 300 seconds) and returns the dataset items as a JSON array. `maxTotalChargeUsd` caps what one run can cost.
 
 ### curl
@@ -127,6 +129,7 @@ curl --fail-with-body --silent --show-error \
       "https://jobs.ashbyhq.com/linear"
     ],
     "maxJobs": 10,
+    "maxJobsPerBoard": 3,
     "includeDescriptions": false
   }'
 ```
@@ -143,6 +146,7 @@ body = {
     "https://jobs.ashbyhq.com/linear"
   ],
   "maxJobs": 10,
+  "maxJobsPerBoard": 3,
   "includeDescriptions": False
 }
 request = urllib.request.Request(
@@ -173,6 +177,7 @@ const response = await fetch(
     "https://jobs.ashbyhq.com/linear"
   ],
   "maxJobs": 10,
+  "maxJobsPerBoard": 3,
   "includeDescriptions": false
 }),
     signal: AbortSignal.timeout(300000),
@@ -188,6 +193,68 @@ For larger batches, [`apify_batch.py`](apify_batch.py) and [`apify-batch.mjs`](a
 export APIFY_TOKEN="YOUR_APIFY_TOKEN"
 python3 apify_batch.py
 ```
+
+## Sample output
+
+### Apify
+
+One job record from a real run on December 29, 2026. See [sample-apify-output.json](sample-apify-output.json). Jobs and their details change over time.
+
+```json
+[
+  {
+    "platform": "greenhouse",
+    "companySlug": "duolingo",
+    "companyName": "Duolingo",
+    "jobId": "8851677002",
+    "title": "Ad Sales Lead, Programmatic",
+    "department": "Business Development",
+    "team": null,
+    "location": "New York, NY",
+    "secondaryLocations": [],
+    "isRemote": null,
+    "employmentType": null,
+    "compensation": {
+      "summary": "USD 152,000–228,000",
+      "ranges": [
+        {
+          "type": "salary",
+          "min": 152000,
+          "max": 228000,
+          "currency": "USD",
+          "interval": null,
+          "label": "Salary Range:"
+        }
+      ]
+    },
+    "url": "https://careers.duolingo.com/jobs/8851677002?gh_jid=8851677002",
+    "applyUrl": "https://careers.duolingo.com/jobs/8851677002?gh_jid=8851677002",
+    "publishedAt": "2026-09-28T13:09:53Z",
+    "updatedAt": "2026-12-17T20:19:52Z",
+    "changeStatus": null,
+    "changedFields": []
+  }
+]
+```
+
+### RapidAPI
+
+RapidAPI wraps the jobs in `data`. The illustrative response in [sample-rapidapi-output.json](sample-rapidapi-output.json), based on the public API specification, shows one job from a fictional company and includes the optional `snapshot` returned when `includeSnapshot` is `true`.
+
+## Pricing
+
+**Apify:** [$1.50 per 1,000 jobs](https://apify.com/signalforge_hq/career-site-jobs-monitor), charged for each delivered job listing.
+
+**RapidAPI:** [Greenhouse, Lever, and Ashby Jobs plans](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api/pricing).
+
+| Plan | Monthly price | Requests per month |
+| --- | --- | --- |
+| Basic | $0 | 25 |
+| Pro | $9 | 1,000 |
+| Ultra | $29 | 5,000 |
+| Mega | $79 | 20,000 |
+
+All RapidAPI plans have monthly hard limits with no overage charges. Pricing was checked on December 29, 2026; see the linked listing for current pricing and limits.
 
 ## Troubleshooting
 

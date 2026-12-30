@@ -96,6 +96,92 @@ Up to 8 pages per request. The crawler respects robots.txt and does not execute 
 
 Optional DNS checks report whether an email domain publishes mail records; they do not verify individual mailboxes. Use contact data in accordance with applicable privacy and anti-spam laws.
 
+## Sample output
+
+An illustrative, shortened response for a fictional company, based on an example in the public RapidAPI specification. See [sample-output.json](sample-output.json) for the full response structure.
+
+```json
+{
+  "data": {
+    "inputUrl": "https://example.com",
+    "domain": "example.com",
+    "status": "success",
+    "hasContacts": true,
+    "name": "Acme Studio",
+    "emails": [
+      "hello@example.com"
+    ],
+    "phones": [
+      "+12125550198"
+    ],
+    "socialProfiles": {
+      "linkedin": [],
+      "x": [],
+      "instagram": [],
+      "facebook": [],
+      "youtube": [],
+      "tiktok": [],
+      "github": []
+    },
+    "addresses": [
+      {
+        "formatted": "100 Main Street, Seattle, WA, 98101, US",
+        "streetAddress": "100 Main Street",
+        "addressLocality": "Seattle",
+        "addressRegion": "WA",
+        "postalCode": "98101",
+        "addressCountry": "US"
+      }
+    ],
+    "contactSources": [
+      {
+        "type": "email",
+        "value": "hello@example.com",
+        "urls": [
+          "https://example.com/contact"
+        ]
+      },
+      {
+        "type": "phone",
+        "value": "+12125550198",
+        "urls": [
+          "https://example.com/contact"
+        ]
+      },
+      {
+        "type": "address",
+        "value": "100 Main Street, Seattle, WA, 98101, US",
+        "urls": [
+          "https://example.com/contact"
+        ]
+      }
+    ],
+    "pagesCrawled": [
+      "https://example.com/",
+      "https://example.com/contact"
+    ],
+    "errors": []
+  },
+  "meta": {
+    "requestId": "6f1c2a9e8b7d4c3a9e8f7d6c5b4a3210",
+    "durationMs": 840
+  }
+}
+```
+
+## Pricing
+
+This API is available through [RapidAPI](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor/pricing).
+
+| Plan | Monthly price | Requests per month |
+| --- | --- | --- |
+| Basic | $0 | 25 |
+| Pro | $9 | 1,000 |
+| Ultra | $29 | 5,000 |
+| Mega | $79 | 20,000 |
+
+All RapidAPI plans have monthly hard limits with no overage charges. Pricing was checked on December 29, 2026; see the linked listing for current pricing and limits.
+
 ## Troubleshooting
 
 - **HTTP 401 or 403:** Check that your key is correct and that you subscribed to this specific API.

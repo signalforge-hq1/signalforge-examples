@@ -31,6 +31,7 @@ async function main() {
     "https://jobs.ashbyhq.com/linear"
   ],
   "maxJobs": 10,
+  "maxJobsPerBoard": 3,
   "includeDescriptions": false
 };
   if (process.argv.length > 2) {

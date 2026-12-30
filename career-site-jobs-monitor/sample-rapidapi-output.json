@@ -1,0 +1,52 @@
+{
+  "data": {
+    "status": "success",
+    "boards": [
+      {
+        "platform": "greenhouse",
+        "board": "greenhouse:acme",
+        "totalJobs": 1,
+        "matchingJobs": 1
+      }
+    ],
+    "jobs": [
+      {
+        "platform": "greenhouse",
+        "companySlug": "acme",
+        "companyName": "acme",
+        "jobId": "1",
+        "title": "Software Engineer",
+        "department": "Engineering",
+        "team": null,
+        "location": "Remote - US",
+        "secondaryLocations": [],
+        "isRemote": true,
+        "employmentType": null,
+        "compensation": null,
+        "url": "https://example.com/jobs/1",
+        "applyUrl": "https://example.com/jobs/1",
+        "publishedAt": null,
+        "updatedAt": "2026-12-01T12:00:00Z",
+        "changeStatus": null,
+        "changedFields": []
+      }
+    ],
+    "count": 1,
+    "totalMatching": 1,
+    "truncated": false,
+    "errors": [],
+    "snapshot": {
+      "greenhouse:acme": {
+        "1": {
+          "hash": "e6805b5edf9de4c79d6c7ca920503337ce2519760a5bb2321ed9ba727bcaa109",
+          "title": "Software Engineer"
+        }
+      }
+    },
+    "snapshotTruncated": false
+  },
+  "meta": {
+    "requestId": "6f1c2a9e8b7d4c3a9e8f7d6c5b4a3210",
+    "durationMs": 840
+  }
+}
