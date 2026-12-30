@@ -6,7 +6,7 @@
 
 **AI Product Photo Studio:** turn raw product photos into Amazon, Shopify, and eBay listing images. See the [Photo Studio starter kit](ecommerce-product-photo-studio/README.md), including curl, Python, and Node.js quick starts and importable [n8n workflows](ecommerce-product-photo-studio/automation/n8n/) and a [Make.com blueprint](ecommerce-product-photo-studio/automation/make/).
 
-Copy-paste **Python, Node.js, and cURL** examples for Signal Forge APIs: AI product photo background removal, signup email risk detection, domain security audits, PDF to Markdown conversion, Shopify and WooCommerce price monitoring, career site job monitoring, and website contact extraction.
+Copy-paste **Python, Node.js, and cURL** examples for Signal Forge APIs: AI product photo background removal, signup email risk detection, domain security audits, PDF to Markdown conversion, Shopify and WooCommerce price monitoring, website tech stack and ad pixel detection, career site job monitoring, and website contact extraction.
 
 Use **RapidAPI** to call an API directly from your application. Use **Apify** to process batches in the cloud, schedule recurring jobs, or run the same tools without writing code.
 
@@ -79,11 +79,11 @@ n8n's built-in MCP Client nodes connect over HTTP only. Self-hosted n8n can use 
 
 | Actor | Pay-per-event price (USD) | Examples |
 | --- | --- | --- |
-| [AI E-commerce Product Photo Studio - Amazon & Shopify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.005 — actor start; $0.04 — product photo processed | [Starter kit](ecommerce-product-photo-studio/README.md#batch-processing-with-apify) |
-| [PDF to Markdown & Table Extractor - Text, JSON for RAG](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $3 per 1,000 PDFs | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
-| [Shopify & WooCommerce Catalog and Price Monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.80 per 1,000 products | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
-| [Website Tech Stack & Ad Pixel Detector](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $1.80 per 1,000 sites | [Starter kit](website-tech-stack-detector/README.md#batch-processing-with-apify) |
-| [Career Site Jobs Monitor - Greenhouse, Lever & Ashby](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $1.50 per 1,000 jobs | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
+| [White Background Product Photo API \| Signal Forge](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.005 — actor start; $0.04 — product photo processed | [Starter kit](ecommerce-product-photo-studio/README.md#batch-processing-with-apify) |
+| [PDF to Markdown & Table Extractor \| Signal Forge](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $3 per 1,000 PDFs | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
+| [Shopify Product Scraper & Price Monitor \| Signal Forge](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.80 per 1,000 products | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
+| [Tech Stack Detector & Ad Pixel Scanner \| Signal Forge](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $1.80 per 1,000 sites | [Starter kit](website-tech-stack-detector/README.md#batch-processing-with-apify) |
+| [Greenhouse Jobs Scraper - Lever & Ashby \| Signal Forge](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $1.50 per 1,000 jobs | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
 
 The Photo Studio start event is charged per GB of Actor memory, with a minimum of one event. Failed images are free.
 
@@ -91,7 +91,7 @@ Each starter kit README has copy-paste **curl, Python, and JavaScript** requests
 
 ### Cold starts
 
-The RapidAPI backend runs on a free host that sleeps after about 15 minutes without traffic. The first request after an idle period can take up to about a minute, and Photo Studio can take longer while its GPU container starts. If a first request times out, wait a few seconds and send it again. A scheduled GitHub Actions workflow in this repository ([keep-render-warm.yml](.github/workflows/keep-render-warm.yml)) pings the backend health check every 12 minutes to reduce cold starts.
+The RapidAPI backend runs on a free host that sleeps after about 15 minutes without traffic. The first request after an idle period can take up to about a minute, and Photo Studio can take longer while its GPU container starts. If a first request times out, wait a few seconds and send it again. A scheduled GitHub Actions workflow in this repository ([keep-render-warm.yml](.github/workflows/keep-render-warm.yml)) keeps one job running for about 5.5 hours at a time and pings the backend health check every 10 minutes to reduce cold starts. GitHub often starts scheduled workflows late, so each run keeps pinging on its own timer instead of relying on GitHub to start a new run every few minutes.
 
 ### Ready-to-run Apify example tasks
 
