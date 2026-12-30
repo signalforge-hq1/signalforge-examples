@@ -40,6 +40,41 @@ Website: [Signal Forge](https://signalforge.dev)
 
 Each API has its own subscription. All plans have monthly hard limits with no overage charges.
 
+## MCP server for AI agents
+
+The open-source [Signal Forge MCP server](https://github.com/signalforge-hq1/signalforge-mcp) exposes the Website Contact Extractor, Signup Fraud and Email Risk API, and Domain Email Security and SSL Audit API as tools for MCP clients such as Claude Desktop and Cursor. It's listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/dev.signalforge%2Fmcp/versions/latest) as `dev.signalforge/mcp`.
+
+It runs locally over stdio with Node.js 18 or newer. Bring your own RapidAPI key and subscribe separately to each API you want to use. Free Basic plans are available; see the per-plan pricing on RapidAPI linked below.
+
+| Tool | What it does | RapidAPI pricing |
+| --- | --- | --- |
+| `extract_website_contacts` | Finds public contact details on a business website | [Contact Extractor plans](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor/pricing) |
+| `check_signup_email_risk` | Scores signup-fraud risk for an email address | [Signup Fraud plans](https://rapidapi.com/signalforgehq1/api/signal-forge-signup-fraud-and-email-risk-api/pricing) |
+| `audit_domain_security` | Audits a domain's email security, DNS records and SSL certificate | [Domain Security plans](https://rapidapi.com/signalforgehq1/api/signal-forge-domain-email-security-and-ssl-audit-api/pricing) |
+
+**Claude Desktop:** Download the [Signal Forge extension](https://github.com/signalforge-hq1/signalforge-mcp/releases/download/v0.1.0/signalforge-mcp-0.1.0.mcpb), open it with Claude Desktop, and enter your RapidAPI key.
+
+**Cursor or manual configuration (requires Git):**
+
+```json
+{
+  "mcpServers": {
+    "signal-forge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:signalforge-hq1/signalforge-mcp"
+      ],
+      "env": {
+        "RAPIDAPI_KEY": "your-rapidapi-key"
+      }
+    }
+  }
+}
+```
+
+n8n's built-in MCP Client nodes connect over HTTP only. Self-hosted n8n can use the community node [`n8n-nodes-mcp`](https://github.com/nerding-io/n8n-nodes-mcp) with STDIO credentials. See the [MCP server README](https://github.com/signalforge-hq1/signalforge-mcp#client-setup) for all setup options.
+
 ## Apify Actors
 
 | Actor | Pay-per-event price (USD) | Examples |
