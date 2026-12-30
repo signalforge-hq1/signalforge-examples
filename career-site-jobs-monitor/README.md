@@ -243,18 +243,18 @@ RapidAPI wraps the jobs in `data`. The illustrative response in [sample-rapidapi
 
 ## Pricing
 
-**Apify:** [$1.50 per 1,000 jobs](https://apify.com/signalforge_hq/career-site-jobs-monitor), charged for each delivered job listing.
+**Apify:** [$1.40 per 1,000 jobs](https://apify.com/signalforge_hq/career-site-jobs-monitor), charged for each delivered job listing.
 
 **RapidAPI:** [Greenhouse, Lever, and Ashby Jobs plans](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api/pricing).
 
 | Plan | Monthly price | Requests per month |
 | --- | --- | --- |
-| Basic | $0 | 25 |
-| Pro | $9 | 1,000 |
-| Ultra | $29 | 5,000 |
-| Mega | $79 | 20,000 |
+| Basic | $0 | 100 |
+| Pro | $9 | 5,500 |
+| Ultra | $29 | 27,500 |
+| Mega | $79 | 110,000 |
 
-All RapidAPI plans have monthly hard limits with no overage charges. Pricing was checked on December 29, 2026; see the linked listing for current pricing and limits.
+All RapidAPI plans have monthly hard limits with no overage charges. Pricing was checked on December 30, 2026; see the linked listing for current pricing and limits.
 
 ## Troubleshooting
 

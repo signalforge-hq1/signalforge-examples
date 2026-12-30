@@ -175,12 +175,12 @@ This API is available through [RapidAPI](https://rapidapi.com/signalforgehq1/api
 
 | Plan | Monthly price | Requests per month |
 | --- | --- | --- |
-| Basic | $0 | 25 |
-| Pro | $9 | 1,000 |
-| Ultra | $29 | 5,000 |
-| Mega | $79 | 20,000 |
+| Basic | $0 | 50 |
+| Pro | $9 | 11,000 |
+| Ultra | $29 | 550,000 |
+| Mega | $79 | 1,500,000 |
 
-All RapidAPI plans have monthly hard limits with no overage charges. Pricing was checked on December 29, 2026; see the linked listing for current pricing and limits.
+All RapidAPI plans have monthly hard limits with no overage charges. Pricing was checked on December 30, 2026; see the linked listing for current pricing and limits.
 
 ## Troubleshooting
 

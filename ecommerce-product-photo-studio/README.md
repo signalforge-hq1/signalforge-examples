@@ -22,8 +22,8 @@ Remove product photo backgrounds with AI and save marketplace-ready images with 
 
 | Where | Price |
 | --- | --- |
-| [Apify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.04 per processed image + $0.005 per run start. 10 images in one run cost $0.405. Failed images are free. |
-| [RapidAPI](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) | Basic $0 / 10 requests, Pro $19 / 500, Ultra $49 / 2,000, Mega $149 / 10,000 per month. |
+| [Apify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $18 per 1,000 processed images ($0.018 per image) + $0.005 per run start. 10 images in one run cost $0.185. Failed images are free. |
+| [RapidAPI](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) | Basic $0 / 25 requests, Pro $19 / 1,000, Ultra $49 / 2,500, Mega $149 / 7,500 per month. |
 
 ## Quick start with Apify (curl, Python, Node.js)
 

@@ -29,14 +29,14 @@ Website: [Signal Forge](https://signalforge.dev)
 
 | API | Basic | Pro | Ultra | Mega |
 | --- | --- | --- | --- | --- |
-| [AI Product Photo Studio](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) | $0 / 10 requests | $19 / 500 requests | $49 / 2,000 requests | $149 / 10,000 requests |
-| [Signup Fraud and Email Risk](https://rapidapi.com/signalforgehq1/api/signal-forge-signup-fraud-and-email-risk-api) | $0 / 50 requests | $9 / 2,500 requests | $29 / 15,000 requests | $79 / 75,000 requests |
-| [Domain Email Security and SSL Audit](https://rapidapi.com/signalforgehq1/api/signal-forge-domain-email-security-and-ssl-audit-api) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
-| [PDF to Markdown and Table Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-pdf-to-markdown-and-table-extractor) | $0 / 10 requests | $9 / 500 requests | $29 / 2,500 requests | $79 / 10,000 requests |
-| [Shopify and WooCommerce Product Price](https://rapidapi.com/signalforgehq1/api/signal-forge-shopify-and-woocommerce-product-price-api) | $0 / 20 requests | $9 / 750 requests | $29 / 3,500 requests | $79 / 15,000 requests |
-| [Website Tech Stack and Ad Pixel Detector](https://rapidapi.com/signalforgehq1/api/signal-forge-website-tech-stack-and-ad-pixel-detector) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
-| [Greenhouse, Lever, and Ashby Jobs](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
-| [Website Contact Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor) | $0 / 25 requests | $9 / 1,000 requests | $29 / 5,000 requests | $79 / 20,000 requests |
+| [AI Product Photo Studio](https://rapidapi.com/signalforgehq1/api/signal-forge-e-commerce-product-photo-studio-api) | $0 / 25 requests | $19 / 1,000 requests | $49 / 2,500 requests | $149 / 7,500 requests |
+| [Signup Fraud and Email Risk](https://rapidapi.com/signalforgehq1/api/signal-forge-signup-fraud-and-email-risk-api) | $0 / 500 requests | $9 / 22,000 requests | $29 / 110,000 requests | $79 / 550,000 requests |
+| [Domain Email Security and SSL Audit](https://rapidapi.com/signalforgehq1/api/signal-forge-domain-email-security-and-ssl-audit-api) | $0 / 300 requests | $9 / 11,000 requests | $29 / 55,000 requests | $79 / 160,000 requests |
+| [PDF to Markdown and Table Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-pdf-to-markdown-and-table-extractor) | $0 / 100 requests | $9 / 31,000 requests | $29 / 95,000 requests | $79 / 320,000 requests |
+| [Shopify and WooCommerce Product Price](https://rapidapi.com/signalforgehq1/api/signal-forge-shopify-and-woocommerce-product-price-api) | $0 / 50 requests | $9 / 10,000 requests | $29 / 40,000 requests | $79 / 150,000 requests |
+| [Website Tech Stack and Ad Pixel Detector](https://rapidapi.com/signalforgehq1/api/signal-forge-website-tech-stack-and-ad-pixel-detector) | $0 / 300 requests | $9 / 11,000 requests | $29 / 55,000 requests | $79 / 160,000 requests |
+| [Greenhouse, Lever, and Ashby Jobs](https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api) | $0 / 100 requests | $9 / 5,500 requests | $29 / 27,500 requests | $79 / 110,000 requests |
+| [Website Contact Extractor](https://rapidapi.com/signalforgehq1/api/signal-forge-website-contact-extractor) | $0 / 50 requests | $9 / 11,000 requests | $29 / 550,000 requests | $79 / 1,500,000 requests |
 
 Each API has its own subscription. All plans have monthly hard limits with no overage charges.
 
@@ -79,11 +79,11 @@ n8n's built-in MCP Client nodes connect over HTTP only. Self-hosted n8n can use 
 
 | Actor | Pay-per-event price (USD) | Examples |
 | --- | --- | --- |
-| [White Background Product Photo API \| Signal Forge](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.005 — actor start; $0.04 — product photo processed | [Starter kit](ecommerce-product-photo-studio/README.md#batch-processing-with-apify) |
-| [PDF to Markdown & Table Extractor \| Signal Forge](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $3 per 1,000 PDFs | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
-| [Shopify Product Scraper & Price Monitor \| Signal Forge](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.80 per 1,000 products | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
+| [White Background Product Photo API \| Signal Forge](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.005 — actor start; $18 per 1,000 photos ($0.018 — product photo processed) | [Starter kit](ecommerce-product-photo-studio/README.md#batch-processing-with-apify) |
+| [PDF to Markdown & Table Extractor \| Signal Forge](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $1.90 per 1,000 PDFs | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
+| [Shopify Product Scraper & Price Monitor \| Signal Forge](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.45 per 1,000 products | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
 | [Tech Stack Detector & Ad Pixel Scanner \| Signal Forge](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $1.80 per 1,000 sites | [Starter kit](website-tech-stack-detector/README.md#batch-processing-with-apify) |
-| [Greenhouse Jobs Scraper - Lever & Ashby \| Signal Forge](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $1.50 per 1,000 jobs | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
+| [Greenhouse Jobs Scraper - Lever & Ashby \| Signal Forge](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $1.40 per 1,000 jobs | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
 
 The Photo Studio start event is charged per GB of Actor memory, with a minimum of one event. Failed images are free.
 
@@ -125,7 +125,7 @@ node apify-batch.mjs
 - Keep keys in environment variables. Do not commit them to source control.
 - Output files are saved in the example folder's `output/` directory, which Git ignores.
 
-Pricing was checked on December 29, 2026. See the linked listing for current pricing and limits.
+Pricing was checked on December 30, 2026. See the linked listing for current pricing and limits.
 
 ## License
 

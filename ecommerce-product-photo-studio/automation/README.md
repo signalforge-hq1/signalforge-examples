@@ -1,6 +1,6 @@
 # Photo Studio automation templates
 
-Importable templates that send product images to [AI E-commerce Product Photo Studio](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) on Apify and save Amazon-ready results (2000 × 2000, pure white) to Google Drive. Usage is billed through your Apify account: $0.04 per processed image plus $0.005 per run start.
+Importable templates that send product images to [AI E-commerce Product Photo Studio](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) on Apify and save Amazon-ready results (2000 × 2000, pure white) to Google Drive. Usage is billed through your Apify account: $18 per 1,000 processed images ($0.018 per image) plus $0.005 per run start.
 
 ## n8n
 
