@@ -43,10 +43,10 @@ Each API has its own subscription. All plans have monthly hard limits with no ov
 | Actor | Pay-per-event price (USD) | Examples |
 | --- | --- | --- |
 | [AI E-commerce Product Photo Studio - Amazon & Shopify](https://apify.com/signalforge_hq/ai-ecommerce-product-photo-studio) | $0.005 — actor start; $0.04 — product photo processed | [Starter kit](ecommerce-product-photo-studio/README.md#batch-processing-with-apify) |
-| [PDF to Markdown & Table Extractor - Text, JSON for RAG](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $0.003 — PDF extracted | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
-| [Shopify & WooCommerce Catalog and Price Monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.0008 — product monitored | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
-| [Website Tech Stack & Ad Pixel Detector](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $0.0018 — website analyzed | [Starter kit](website-tech-stack-detector/README.md#batch-processing-with-apify) |
-| [Career Site Jobs Monitor - Greenhouse, Lever & Ashby](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $0.0015 — job listing | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
+| [PDF to Markdown & Table Extractor - Text, JSON for RAG](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $3 per 1,000 PDFs | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
+| [Shopify & WooCommerce Catalog and Price Monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.80 per 1,000 products | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
+| [Website Tech Stack & Ad Pixel Detector](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $1.80 per 1,000 sites | [Starter kit](website-tech-stack-detector/README.md#batch-processing-with-apify) |
+| [Career Site Jobs Monitor - Greenhouse, Lever & Ashby](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $1.50 per 1,000 jobs | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
 
 The Photo Studio start event is charged per GB of Actor memory, with a minimum of one event. Failed images are free.
 
