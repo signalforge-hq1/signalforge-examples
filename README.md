@@ -83,7 +83,7 @@ n8n's built-in MCP Client nodes connect over HTTP only. Self-hosted n8n can use 
 | [PDF to Markdown & Table Extractor \| Signal Forge](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor) | $1.90 per 1,000 PDFs | [Starter kit](pdf-to-markdown-tables/README.md#batch-processing-with-apify) |
 | [Shopify Product Scraper & Price Monitor \| Signal Forge](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) | $0.45 per 1,000 products | [Starter kit](shopify-woocommerce-price-monitor/README.md#batch-processing-with-apify) |
 | [Tech Stack Detector & Ad Pixel Scanner \| Signal Forge](https://apify.com/signalforge_hq/website-tech-stack-ad-pixel-detector) | $1.80 per 1,000 sites | [Starter kit](website-tech-stack-detector/README.md#batch-processing-with-apify) |
-| [Greenhouse Jobs Scraper - Lever & Ashby \| Signal Forge](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $1.40 per 1,000 jobs | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
+| [Jobs Scraper for Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Workable, Recruitee, and BambooHR \| Signal Forge](https://apify.com/signalforge_hq/career-site-jobs-monitor) | $1.40 per 1,000 jobs | [Starter kit](career-site-jobs-monitor/README.md#batch-processing-with-apify) |
 
 The Photo Studio start event is charged per GB of Actor memory, with a minimum of one event. Failed images are free.
 
