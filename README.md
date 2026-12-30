@@ -91,7 +91,7 @@ Each starter kit README has copy-paste **curl, Python, and JavaScript** requests
 
 ### Cold starts
 
-The RapidAPI backend runs on a free host that sleeps after about 15 minutes without traffic. The first request after an idle period can take up to about a minute, and Photo Studio can take longer while its GPU container starts. If a first request times out, wait a few seconds and send it again. A scheduled GitHub Actions workflow in this repository ([keep-render-warm.yml](.github/workflows/keep-render-warm.yml)) keeps one job running for about 5.5 hours at a time and pings the backend health check every 10 minutes to reduce cold starts. GitHub often starts scheduled workflows late, so each run keeps pinging on its own timer instead of relying on GitHub to start a new run every few minutes.
+The RapidAPI backend runs on a free host that sleeps after about 15 minutes without traffic. The first request after an idle period can take up to about a minute, and Photo Studio can take longer while its GPU container starts. If a first request times out, wait a few seconds and send it again. An external uptime monitor requests the backend health check (`https://signalforge-api-dag5.onrender.com/health`) every 5 to 10 minutes to reduce cold starts.
 
 ### Ready-to-run Apify example tasks
 
