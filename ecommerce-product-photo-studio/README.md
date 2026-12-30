@@ -2,6 +2,8 @@
 
 ![Before and after: phone photos of a navy sneaker and a serum bottle compared with unedited Signal Forge Amazon main images on a pure-white background](assets/backpack-before-after.jpg)
 
+*The showcase labels reflect automated checks, not a guarantee of marketplace approval.*
+
 Remove product photo backgrounds with AI and save marketplace-ready images with an automated Amazon and Shopify compliance report.
 
 | Before: original upload | After: Amazon main image |

@@ -2,6 +2,8 @@
 
 ![Before and after: phone photos of a navy sneaker and a serum bottle compared with unedited Signal Forge Amazon main images on a pure-white background](ecommerce-product-photo-studio/assets/backpack-before-after.jpg)
 
+*The showcase labels reflect automated checks, not a guarantee of marketplace approval.*
+
 **AI Product Photo Studio:** turn raw product photos into Amazon, Shopify, and eBay listing images. See the [Photo Studio starter kit](ecommerce-product-photo-studio/README.md), including curl, Python, and Node.js quick starts and importable [n8n workflows](ecommerce-product-photo-studio/automation/n8n/) and a [Make.com blueprint](ecommerce-product-photo-studio/automation/make/).
 
 Copy-paste **Python, Node.js, and cURL** examples for Signal Forge APIs: AI product photo background removal, signup email risk detection, domain security audits, PDF to Markdown conversion, Shopify and WooCommerce price monitoring, career site job monitoring, and website contact extraction.
