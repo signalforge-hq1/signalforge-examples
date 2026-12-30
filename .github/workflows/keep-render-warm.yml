@@ -17,6 +17,9 @@ on:
     # previous one is still looping, so coverage continues without overlap.
     - cron: "17 */4 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/keep-render-warm.yml"]
 
 permissions:
   contents: read
