@@ -1,6 +1,6 @@
 # AI Product Photo Background Removal for Amazon and Shopify
 
-![Before and after: original backpack upload turned into a 2000 × 2000 pure-white Amazon main image with a soft studio shadow](assets/backpack-before-after.jpg)
+![Before and after: phone photos of a navy sneaker and a serum bottle compared with unedited Signal Forge Amazon main images on a pure-white background](assets/backpack-before-after.jpg)
 
 Remove product photo backgrounds with AI and save marketplace-ready images with an automated Amazon and Shopify compliance report.
 
