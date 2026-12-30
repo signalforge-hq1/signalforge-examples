@@ -102,6 +102,14 @@ The RapidAPI backend runs on a free host that sleeps after about 15 minutes with
 - [Batch Convert PDF Reports to Markdown for AI](https://apify.com/signalforge_hq/pdf-tables-markdown-extractor/examples/batch-pdf-reports-to-markdown)
 - [Shopify Competitor Price & Stock Monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor/examples/shopify-competitor-price-stock-monitor)
 
+## n8n templates
+
+Import these workflows into n8n to automate Signal Forge Actors. See the [n8n templates overview](n8n-templates/README.md).
+
+- [Shopify and WooCommerce catalog and price monitor](n8n-templates/shopify-woocommerce-catalog-price-monitor/README.md): Detect price, stock, and new-product changes; log to Google Sheets and alert Slack and Gmail. [Raw JSON for n8n import](https://raw.githubusercontent.com/signalforge-hq1/signalforge-examples/main/n8n-templates/shopify-woocommerce-catalog-price-monitor/shopify-woocommerce-catalog-price-monitor.n8n.json).
+- [Greenhouse, Lever and Ashby jobs monitor](n8n-templates/greenhouse-lever-ashby-jobs-monitor/README.md): Send a daily digest of new matching jobs and record them in Google Sheets. [Raw JSON for n8n import](https://raw.githubusercontent.com/signalforge-hq1/signalforge-examples/main/n8n-templates/greenhouse-lever-ashby-jobs-monitor/greenhouse-lever-ashby-jobs-monitor.n8n.json).
+- [Budget-limited product photos from Google Drive](n8n-templates/photo-studio-google-drive/README.md): Create Amazon or Shopify product photos from Google Drive within a per-run budget. [Raw JSON for n8n import](https://raw.githubusercontent.com/signalforge-hq1/signalforge-examples/main/n8n-templates/photo-studio-google-drive/photo-studio-google-drive.n8n.json).
+
 ## Quick start
 
 ```bash

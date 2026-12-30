@@ -1,0 +1,901 @@
+{
+  "name": "Monitor Shopify and WooCommerce prices and stock, alert in Slack and Gmail, log to Google Sheets (Signal Forge)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Signal Forge Shopify and WooCommerce Monitor\n\n### How it works\nHelps online sellers and agencies track competitor or supplier stores.\n\n1. Runs daily at 9 AM or manually and checks your settings.\n2. Reads public catalogs with the [Signal Forge catalog monitor](https://apify.com/signalforge_hq/shopify-woocommerce-catalog-price-monitor) on Apify.\n3. Compares prices and stock with Google Sheets, then saves the new snapshot.\n4. Logs selected changes and sends one summary to Slack and Gmail. The first run saves a baseline without alerting.\n\n### Setup\nYou need Apify, Google Sheets, Slack, and Gmail accounts.\n- [ ] Prepare a dedicated Google Sheet using the tabs and columns below.\n- [ ] In **Set Catalog Monitor Settings**, enter your spreadsheet ID and store URLs.\n- [ ] In **Fetch Catalogs from Apify**, create a Header Auth credential: Name `Authorization`, Value `Bearer YOUR_APIFY_TOKEN`. Use your [Apify API token](https://console.apify.com/settings/integrations).\n- [ ] Connect Google Sheets in all three Sheets nodes. Connect Slack and Gmail, choose a channel, and set the recipient. Remove either alert node if unused.\n- [ ] Run **Run Manual Test**, check the Catalog tab, then activate the workflow.\n\n### Customization\nChange the schedule or alert options, and edit the summary in **Build Catalog Change Summary**. Apify costs $0.45 per 1,000 products (December 2026). Limit usage with `maxProductsPerStore` and `maxChargeUsd`. Missing products are not reported as removed.",
+        "height": 600,
+        "width": 720,
+        "color": 1
+      },
+      "id": "665d5d5f-abe8-5312-b98c-04f8f6a38f47",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Start and validate settings\n\nRuns daily at 9 AM (workflow time zone) or manually. Invalid settings stop the run before Apify is called.",
+        "height": 540,
+        "width": 920,
+        "color": 7
+      },
+      "id": "2d08e679-2278-5bba-a06e-b790f91d31be",
+      "name": "Section Start and validate settings",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Fetch and check catalogs\n\nReads all listed stores in one Apify run. Stops if the request fails, or if errors are returned without any products.",
+        "height": 540,
+        "width": 700,
+        "color": 7
+      },
+      "id": "88f89e0d-f6d3-5d84-ad03-d4075f6c50e6",
+      "name": "Section Fetch and check catalogs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Compare with saved catalog\n\nMatches products by store and product ID. New products are recorded, and enabled changes are selected for alerts.",
+        "height": 540,
+        "width": 480,
+        "color": 7
+      },
+      "id": "ca067de6-b1c3-5e5c-92e3-11c63bf2b22c",
+      "name": "Section Compare with saved catalog",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Save catalog snapshot\n\nWrites current prices and stock before sending alerts, then determines whether any changes should be announced.",
+        "height": 540,
+        "width": 920,
+        "color": 7
+      },
+      "id": "4dd38c99-d5a7-566a-a3fe-22d342df1299",
+      "name": "Section Save catalog snapshot",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Log changes and notify team\n\nAdds each change to the Changes tab and sends one summary. Runs without selected changes end silently.",
+        "height": 540,
+        "width": 700,
+        "color": 7
+      },
+      "id": "e90d0d4d-4509-50cd-b4e5-275db2fe5f1d",
+      "name": "Section Log changes and notify team",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3180,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Spreadsheet setup and limitations\n\nCreate two tabs with these exact column headers in row 1:\n\n**Catalog:** `productKey, storeDomain, productId, title, url, currency, minPrice, maxPrice, compareAtPrice, inStock, lastSeenAt`\n\n**Changes:** `detectedAt, changeType, storeDomain, title, currency, previousPrice, currentPrice, changePct, previousInStock, inStock, url, productKey`\n\nCopy the spreadsheet ID from between `/d/` and `/edit` in its URL. Use a separate spreadsheet for each copy of this workflow.\n\n- Separate store URLs with commas. `platform` can be `auto`, `shopify`, or `woocommerce`.\n- Defaults alert on price drops, out-of-stock products, and new products. Set `minDropPercent` to ignore smaller drops. Enable `alertOnPriceIncrease` or `alertOnBackInStock` if needed. `alertOnFirstRun` also requires `alertOnNewProducts`.\n- Products missing from a run stay in the Catalog tab and are not reported as removed. Prices are not compared when currencies differ.\n- The summary lists up to 15 changes per type; the Changes tab stores all logged changes.\n- If an individual store fails but others return products, the run continues. Store problems appear in a summary only when other changes trigger an alert.\n- If a notification fails, check the failed execution before resending. The sheet may already contain the changes.\n- Reads public catalogs only. Follow each store's terms.\n- [Signal Forge](https://signalforge.dev) · Tested on self-hosted n8n 2.50.21.",
+        "height": 560,
+        "width": 720,
+        "color": 7
+      },
+      "id": "9cdcb125-a494-5723-a942-5a71012bca89",
+      "name": "Spreadsheet Setup and Limitations",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        480
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "83dd2efb-094a-5521-b46e-ac5410f37d5b",
+      "name": "Run Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "c06d76ef-6126-5f5c-8178-9cab5dbb3dd6",
+      "name": "Every Day at 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "417d3ca7-493c-5733-82c7-7eccefd4da5b",
+              "name": "stores",
+              "value": "https://colourpop.com",
+              "type": "string"
+            },
+            {
+              "id": "bd4fe29b-d7e1-5adc-9c5c-da70360f5525",
+              "name": "platform",
+              "value": "auto",
+              "type": "string"
+            },
+            {
+              "id": "6f071db4-87f6-528b-b8f8-bd482af8f8d5",
+              "name": "maxProductsPerStore",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "c595c311-0e6e-50f2-bfc9-3d05d7bda9a8",
+              "name": "minDropPercent",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "7193acc2-dc70-5b5c-ba2b-e577320151c0",
+              "name": "alertOnPriceIncrease",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "44804e7d-e968-5934-b6f3-5188d1f817ca",
+              "name": "alertOnNewProducts",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "b003c972-d634-5c78-8f66-3dfde5c9a5b7",
+              "name": "alertOnOutOfStock",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "2a6f90ea-85ed-5610-ba30-e40c02ea69dd",
+              "name": "alertOnBackInStock",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "73508bfc-0d1e-53ec-9a65-1e56960b930e",
+              "name": "alertOnFirstRun",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "3b0a4af7-3a3a-5adc-8f5c-db5ffa93a752",
+              "name": "maxChargeUsd",
+              "value": 0.25,
+              "type": "number"
+            },
+            {
+              "id": "edac5517-7608-509a-b166-4726a8e40b0a",
+              "name": "spreadsheetId",
+              "value": "YOUR_SPREADSHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "dfd1b9c8-89ac-56a3-a16e-d6352b717ff2",
+              "name": "catalogSheet",
+              "value": "Catalog",
+              "type": "string"
+            },
+            {
+              "id": "a199e696-35e9-5300-a0a7-8de95cdba6b5",
+              "name": "changesSheet",
+              "value": "Changes",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "fe2fe555-40ad-5784-973c-e93912050a32",
+      "name": "Set Catalog Monitor Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst list = (v) => String(v ?? '').split(/[\\n,]/).map((s) => s.trim()).filter(Boolean);\nconst num = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };\nconst bool = (v) => { if (typeof v === 'boolean') return v; const s = String(v ?? '').trim().toLowerCase(); if (['true', 'yes', '1'].includes(s)) return true; if (['false', 'no', '0'].includes(s)) return false; return null; };\nconst money = (v, cur) => (v === null || v === undefined ? '?' : (cur ? cur + ' ' : '') + Number(v).toFixed(2));\n\n// Checks Set Catalog Monitor Settings and builds the Apify actor input.\nconst s = $('Set Catalog Monitor Settings').first().json;\nconst errors = [];\nconst stores = list(s.stores);\nif (!stores.length) errors.push('Add at least one store URL in Set Catalog Monitor Settings.');\nfor (const u of stores) if (!/^(https?:\\/\\/)?[a-z0-9.-]+\\.[a-z]{2,}/i.test(u)) errors.push('Not a store URL: ' + u);\nconst platform = String(s.platform || 'auto').toLowerCase();\nif (!['auto', 'shopify', 'woocommerce'].includes(platform)) errors.push('platform must be auto, shopify, or woocommerce.');\nconst maxProductsPerStore = num(s.maxProductsPerStore);\nif (!maxProductsPerStore || maxProductsPerStore < 1) errors.push('maxProductsPerStore must be at least 1.');\nconst maxChargeUsd = num(s.maxChargeUsd);\nif (!maxChargeUsd || maxChargeUsd < 0.05) errors.push('maxChargeUsd must be at least 0.05 (Apify minimum).');\nif (!s.spreadsheetId || s.spreadsheetId === 'YOUR_SPREADSHEET_ID') errors.push('Set spreadsheetId in Set Catalog Monitor Settings.');\nreturn [{ json: {\n  valid: errors.length === 0,\n  errorMessage: errors.join(' '),\n  actorInput: { stores, platform, maxProductsPerStore: maxProductsPerStore || 25, onlyChanges: false, includeErrors: true, respectRobotsTxt: true },\n} }];\n"
+      },
+      "id": "8c8578f2-0bc6-5338-8420-7ba7c747de21",
+      "name": "Validate Monitoring Settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "154e2e2a-a30d-5138-8040-1527d5e96e68",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "74ecfc1c-17de-575d-962a-2f120e96b8fe",
+      "name": "If Settings Are Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Set Catalog Monitor Settings problem: ' + $json.errorMessage }}"
+      },
+      "id": "950ef6b8-594e-5526-a8bf-70bf444acb00",
+      "name": "Stop on Invalid Settings",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        740,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.apify.com/v2/acts/signalforge_hq~shopify-woocommerce-catalog-price-monitor/run-sync-get-dataset-items?timeout=280&maxTotalChargeUsd=' + $('Set Catalog Monitor Settings').first().json.maxChargeUsd }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.actorInput) }}",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "cebbdff1-98fa-5561-a5c1-aa0175ad2df3",
+      "name": "Fetch Catalogs from Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst isProduct = (i) => i.recordType === 'product' && !!i.productId;\nconst isJob = (i) => !!i.jobId && !!i.title;\n// Normalizes the Apify response and decides whether the run can continue.\nconst r = $input.first().json;\nconst status = r.statusCode ?? null;\nlet body = r.body !== undefined ? r.body : r;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }\nconst items = Array.isArray(body) ? body : [];\nconst records = items.filter((i) => i && i.recordType !== 'error' && isProduct(i));\nconst problems = items.filter((i) => i && (i.recordType === 'error' || !isProduct(i))).map((i) => (i.storeDomain || i.companySlug || i.inputUrl || i.url || 'unknown') + ': ' + (i.error || i.message || i.errorMessage || 'unexpected record'));\nlet reason = '';\nif (r.error && !status) reason = 'The Apify request failed: ' + (typeof r.error === 'string' ? r.error : (r.error.message || JSON.stringify(r.error)));\nelse if (status === 401 || status === 403) reason = 'Apify rejected the API token (HTTP ' + status + '). Check the Header Auth credential on the Apify node.';\nelse if (status === 402) reason = 'Apify returned HTTP 402: the run would exceed the maxChargeUsd limit or your account limits.';\nelse if (status && status >= 400) reason = 'Apify returned HTTP ' + status + ': ' + JSON.stringify(body).slice(0, 300);\nelse if (!Array.isArray(body)) reason = 'Apify did not return a list of records.';\nelse if (records.length === 0 && problems.length) reason = 'Apify returned no ' + 'products' + '. Problems: ' + problems.join('; ');\nreturn [{ json: { ok: reason === '', reason, httpStatus: status, count: records.length, problems, items: records } }];\n"
+      },
+      "id": "a6b23489-d236-55e8-aeb7-d6c1738d8294",
+      "name": "Check Catalog Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8171f8c9-8e85-59e0-a19a-9fd7692553b2",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c22cd54-7a58-59c7-add4-bd851d78dee9",
+      "name": "If Catalog Fetch Succeeded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.reason }}"
+      },
+      "id": "827c1e66-884d-5124-9b68-b73dcc4fca60",
+      "name": "Stop on Catalog Fetch Failure",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Catalog Monitor Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set Catalog Monitor Settings').first().json.catalogSheet }}",
+          "mode": "name"
+        },
+        "options": {},
+        "filtersUI": {
+          "values": []
+        }
+      },
+      "id": "c28f148d-acb5-599e-b04e-6b14817cd285",
+      "name": "Read Previous Catalog from Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1780,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst list = (v) => String(v ?? '').split(/[\\n,]/).map((s) => s.trim()).filter(Boolean);\nconst num = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };\nconst bool = (v) => { if (typeof v === 'boolean') return v; const s = String(v ?? '').trim().toLowerCase(); if (['true', 'yes', '1'].includes(s)) return true; if (['false', 'no', '0'].includes(s)) return false; return null; };\nconst money = (v, cur) => (v === null || v === undefined ? '?' : (cur ? cur + ' ' : '') + Number(v).toFixed(2));\n\n// Compares the current catalog with the snapshot saved in the Catalog tab.\nconst s = $('Set Catalog Monitor Settings').first().json;\nconst fetched = $('Check Catalog Response').first().json;\nconst problems = fetched.problems || [];\nconst current = fetched.items;\nconst previousRows = $('Read Previous Catalog from Sheets').all().map((i) => i.json).filter((r) => r && r.productKey);\nconst previous = new Map(previousRows.map((r) => [String(r.productKey), r]));\nconst baseline = previous.size === 0;\nconst now = new Date().toISOString();\nconst minDrop = num(s.minDropPercent) || 0;\n\nconst snapshot = [];\nconst alerts = [];\nfor (const p of current) {\n  const key = String(p.storeDomain || '') + '|' + String(p.productId);\n  const price = num(p.minPrice);\n  const stock = bool(p.inStock);\n  const row = {\n    productKey: key, storeDomain: p.storeDomain || '', productId: String(p.productId), title: p.title || '', url: p.url || '',\n    currency: p.currency || '', minPrice: price, maxPrice: num(p.maxPrice), compareAtPrice: num(p.compareAtPrice),\n    inStock: stock, lastSeenAt: now,\n  };\n  snapshot.push(row);\n  const prev = previous.get(key);\n  const base = { storeDomain: row.storeDomain, title: row.title, currency: row.currency, url: row.url, productKey: key, inStock: stock };\n  if (!prev) {\n    if ((!baseline || s.alertOnFirstRun) && s.alertOnNewProducts) alerts.push({ ...base, detectedAt: now, changeType: 'new_product', previousPrice: null, currentPrice: price, changePct: null, previousInStock: null });\n    continue;\n  }\n  const prevPrice = num(prev.minPrice);\n  const sameCurrency = !prev.currency || !row.currency || String(prev.currency) === String(row.currency);\n  if (prevPrice !== null && price !== null && sameCurrency && price !== prevPrice) {\n    const pct = prevPrice ? Math.round(((price - prevPrice) / prevPrice) * 1000) / 10 : null;\n    if (price < prevPrice && (pct === null || Math.abs(pct) >= minDrop)) alerts.push({ ...base, detectedAt: now, changeType: 'price_drop', previousPrice: prevPrice, currentPrice: price, changePct: pct, previousInStock: bool(prev.inStock) });\n    if (price > prevPrice && s.alertOnPriceIncrease) alerts.push({ ...base, detectedAt: now, changeType: 'price_increase', previousPrice: prevPrice, currentPrice: price, changePct: pct, previousInStock: bool(prev.inStock) });\n  }\n  const prevStock = bool(prev.inStock);\n  if (prevStock === true && stock === false && s.alertOnOutOfStock) alerts.push({ ...base, detectedAt: now, changeType: 'out_of_stock', previousPrice: prevPrice, currentPrice: price, changePct: null, previousInStock: prevStock });\n  if (prevStock === false && stock === true && s.alertOnBackInStock) alerts.push({ ...base, detectedAt: now, changeType: 'back_in_stock', previousPrice: prevPrice, currentPrice: price, changePct: null, previousInStock: prevStock });\n}\n\nconst labels = { price_drop: 'Price drop', price_increase: 'Price increase', out_of_stock: 'Out of stock', back_in_stock: 'Back in stock', new_product: 'New product' };\nconst order = ['price_drop', 'out_of_stock', 'new_product', 'back_in_stock', 'price_increase'];\nalerts.sort((a, b) => order.indexOf(a.changeType) - order.indexOf(b.changeType));\nconst lines = [];\nfor (const type of order) {\n  const group = alerts.filter((a) => a.changeType === type);\n  if (!group.length) continue;\n  lines.push(labels[type] + ' (' + group.length + '):');\n  for (const a of group.slice(0, 15)) {\n    let detail = '';\n    if (type === 'price_drop' || type === 'price_increase') detail = ': ' + money(a.previousPrice, a.currency) + ' -> ' + money(a.currentPrice, a.currency) + (a.changePct !== null ? ' (' + a.changePct + '%)' : '');\n    else if (type === 'new_product') detail = ': ' + money(a.currentPrice, a.currency) + (a.inStock === false ? ', out of stock' : '');\n    lines.push('- ' + a.storeDomain + ' | ' + a.title + detail + (a.url ? ' | ' + a.url : ''));\n  }\n  if (group.length > 15) lines.push('- ... and ' + (group.length - 15) + ' more in the Changes tab');\n}\nif (problems.length) lines.push('Store problems: ' + problems.join('; '));\nconst stores = [...new Set(current.map((p) => p.storeDomain))].join(', ');\nconst summaryText = 'Catalog changes for ' + stores + ' (' + current.length + ' products checked' + (baseline ? ', first run baseline' : '') + ')\\n' + lines.join('\\n');\nreturn [{ json: { baseline, productCount: current.length, alertCount: alerts.length, hasAlerts: alerts.length > 0, summaryText, snapshot, alerts } }];\n"
+      },
+      "id": "4beef7cc-0429-5da1-ac3d-5cc323235ed7",
+      "name": "Compare Product Prices and Stock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "snapshot",
+        "include": "noOtherFields",
+        "options": {}
+      },
+      "id": "67809b28-e01f-5559-8e83-face8ccc03e3",
+      "name": "Split Catalog Snapshot Rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Catalog Monitor Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set Catalog Monitor Settings').first().json.catalogSheet }}",
+          "mode": "name"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "productKey": "={{ $json.productKey }}",
+            "storeDomain": "={{ $json.storeDomain }}",
+            "productId": "={{ $json.productId }}",
+            "title": "={{ $json.title }}",
+            "url": "={{ $json.url }}",
+            "currency": "={{ $json.currency }}",
+            "minPrice": "={{ $json.minPrice }}",
+            "maxPrice": "={{ $json.maxPrice }}",
+            "compareAtPrice": "={{ $json.compareAtPrice }}",
+            "inStock": "={{ $json.inStock }}",
+            "lastSeenAt": "={{ $json.lastSeenAt }}"
+          },
+          "matchingColumns": [
+            "productKey"
+          ],
+          "schema": []
+        }
+      },
+      "id": "3c9c277e-fd79-5432-8ab4-38347550fe44",
+      "name": "Save Catalog Snapshot to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2520,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Passes the detected changes on, or a single marker item when nothing changed.\nconst c = $('Compare Product Prices and Stock').first().json;\nif (!c.alerts.length) return [{ json: { hasAlerts: false, alertCount: 0 } }];\nreturn c.alerts.map((a) => ({ json: { detectedAt: a.detectedAt, changeType: a.changeType, storeDomain: a.storeDomain, title: a.title, currency: a.currency, previousPrice: a.previousPrice, currentPrice: a.currentPrice, changePct: a.changePct, previousInStock: a.previousInStock, inStock: a.inStock, url: a.url, productKey: a.productKey, hasAlerts: true } }));\n"
+      },
+      "id": "0093d125-d48d-50ba-9bee-1a29bc64f5f3",
+      "name": "Collect Enabled Catalog Changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2740,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f260a1da-b899-51bd-9ce1-4be776c69147",
+              "leftValue": "={{ $json.hasAlerts }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8e188701-5896-5912-96b6-1a8181bff618",
+      "name": "If Catalog Changes Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Set Catalog Monitor Settings').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Set Catalog Monitor Settings').first().json.changesSheet }}",
+          "mode": "name"
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "detectedAt": "={{ $json.detectedAt }}",
+            "changeType": "={{ $json.changeType }}",
+            "storeDomain": "={{ $json.storeDomain }}",
+            "title": "={{ $json.title }}",
+            "currency": "={{ $json.currency }}",
+            "previousPrice": "={{ $json.previousPrice }}",
+            "currentPrice": "={{ $json.currentPrice }}",
+            "changePct": "={{ $json.changePct }}",
+            "previousInStock": "={{ $json.previousInStock }}",
+            "inStock": "={{ $json.inStock }}",
+            "url": "={{ $json.url }}",
+            "productKey": "={{ $json.productKey }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "id": "3c9418f5-6986-5585-bd06-2686538dc22f",
+      "name": "Log Changes to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3260,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst c = $('Compare Product Prices and Stock').first().json;\nreturn [{ json: { subject: 'Catalog monitor: ' + c.alertCount + ' change' + (c.alertCount === 1 ? '' : 's'), summaryText: c.summaryText, alertCount: c.alertCount } }];\n"
+      },
+      "id": "33f75fcb-6db0-529f-ad58-88ab97ed0fe8",
+      "name": "Build Catalog Change Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3480,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL",
+          "mode": "name"
+        },
+        "text": "={{ '*' + $json.subject + '*\\n' + $json.summaryText }}",
+        "otherOptions": {}
+      },
+      "id": "ae6c4207-6775-5b4b-83f3-39ac0a8c7ce3",
+      "name": "Send Catalog Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        3700,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "YOUR_EMAIL_ADDRESS",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.summaryText }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6b143c1b-de4f-5232-8646-9e1a063005f6",
+      "name": "Email Catalog Alert via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3700,
+        200
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {},
+      "id": "88ca3d92-7b9b-5aa0-9558-a5f6f202eca5",
+      "name": "End without Catalog Alert",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3260,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Run Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Set Catalog Monitor Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Day at 9 AM": {
+      "main": [
+        [
+          {
+            "node": "Set Catalog Monitor Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Catalog Monitor Settings": {
+      "main": [
+        [
+          {
+            "node": "Validate Monitoring Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Monitoring Settings": {
+      "main": [
+        [
+          {
+            "node": "If Settings Are Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Settings Are Valid": {
+      "main": [
+        [
+          {
+            "node": "Fetch Catalogs from Apify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Invalid Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Catalogs from Apify": {
+      "main": [
+        [
+          {
+            "node": "Check Catalog Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Catalog Response": {
+      "main": [
+        [
+          {
+            "node": "If Catalog Fetch Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Catalog Fetch Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Read Previous Catalog from Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Catalog Fetch Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Previous Catalog from Sheets": {
+      "main": [
+        [
+          {
+            "node": "Compare Product Prices and Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Product Prices and Stock": {
+      "main": [
+        [
+          {
+            "node": "Split Catalog Snapshot Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Catalog Snapshot Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Catalog Snapshot to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Catalog Snapshot to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Collect Enabled Catalog Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Enabled Catalog Changes": {
+      "main": [
+        [
+          {
+            "node": "If Catalog Changes Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Catalog Changes Found": {
+      "main": [
+        [
+          {
+            "node": "Log Changes to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "End without Catalog Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Changes to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build Catalog Change Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Catalog Change Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Catalog Alert to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Catalog Alert via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

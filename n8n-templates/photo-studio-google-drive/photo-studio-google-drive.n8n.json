@@ -1,0 +1,969 @@
+{
+  "name": "Prepare budget-limited Amazon and Shopify product photos from Google Drive with Apify",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps online sellers turn Google Drive product photos into Amazon or Shopify images. Every hour, or when run manually, it skips unsupported files, duplicate content, and photos already saved. It processes one batch within your spending limit using Signal Forge Photo Studio on Apify. Images that pass the marketplace check go to an approved folder; other processed images go to a review folder. A CSV report in the review folder lists skipped files, delayed files, and errors.\n\n### Setup\n1. Create three separate folders in My Drive. Set their folder IDs in **Batch settings**. Share only the input folder as **Anyone with the link can view**.\n2. Connect the same Google Drive account to all Drive nodes.\n3. On **Create marketplace photos with Apify**, create a Header Auth credential: Name `Authorization`, Value `Bearer YOUR_APIFY_TOKEN`. Get your token at https://console.apify.com/settings/integrations.\n4. Run manually to preview. Then set `previewOnly` to false, test with paid processing, and activate.\n\n### Customization\nChange `preset` to `shopify_square`, or adjust the budget and image limit. Review automated checks before publishing; they don't guarantee marketplace acceptance.",
+        "height": 1100,
+        "width": 600,
+        "color": 1
+      },
+      "id": "735927bf-d236-46ea-9e28-02efd4845d1c",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -650
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Costs and repeated runs\nPhoto Studio costs $18 per 1,000 processed images ($0.018 per successful image) plus $0.005 per run start (December 2026). The default $0.45 budget and five-image limit apply to each run, not each day. Later hourly runs process remaining files. No Apify run starts when nothing is selected.\n\nExisting output filenames prevent repeat charges. Keep those filenames. Deleting an output lets its source be processed again. Changed source content creates a new image.\n\nAfter three failed attempts, the workflow stops retrying that image. Fix the source, or increase `retryGeneration` to reset retry counts for all images. Retry counts and duplicate-report suppression persist only after successful published executions; manual runs may repeat reports or retries. Don't run this workflow concurrently with itself. Download or Drive failures may require another paid processing run. Reports may contain file names; keep output folders private.",
+        "height": 700,
+        "width": 600,
+        "color": 7
+      },
+      "id": "43d18735-d2f8-4881-9a70-2d6ab0a08680",
+      "name": "Costs and limits",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Read Drive\nValidate the selected folders, then read input photos and previously saved images.",
+        "height": 850,
+        "width": 1140,
+        "color": 7
+      },
+      "id": "7db83c8c-0a18-4e85-b3b0-6719bfd19259",
+      "name": "Section: Read Drive",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        140,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Select and preview\nFilter files, remove duplicates, and apply the per-run limits. Preview makes no paid calls or Drive changes.",
+        "height": 850,
+        "width": 620,
+        "color": 7
+      },
+      "id": "5e62ea6c-40f3-4d4f-afa9-16126422b048",
+      "name": "Section: Select batch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Process one batch\nSend selected photos in a single Apify request and match each result to its source.",
+        "height": 850,
+        "width": 650,
+        "color": 7
+      },
+      "id": "f07a26a4-55c1-4ef2-bf40-0aba1a3a01bd",
+      "name": "Section: Process batch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Separate approved and review images\nSave passing images to the approved folder and images needing review to the review folder.",
+        "height": 850,
+        "width": 920,
+        "color": 7
+      },
+      "id": "b8c82de2-5e03-4fa2-a9c5-01639051b275",
+      "name": "Section: Save images",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2680,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Record the batch\nSave a CSV report when images were processed or new issues appeared.",
+        "height": 550,
+        "width": 1120,
+        "color": 7
+      },
+      "id": "57eada43-c4f3-4e51-aa46-57e0af93dd26",
+      "name": "Section: Save report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3610,
+        -420
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "19f1e6be-b26c-46ab-9ac3-ef3a7eac56d2",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "f76d11f5-d364-419c-a82b-a517e348674b",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c342b2a-9284-4eca-b7b6-14bada23ad43",
+              "name": "inputFolderId",
+              "value": "YOUR_INPUT_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "0c0d38d9-39a4-4054-97c7-0b8c6821b0ff",
+              "name": "approvedFolderId",
+              "value": "YOUR_APPROVED_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "778bf0a6-b682-443d-adcd-8147d36cb525",
+              "name": "reviewFolderId",
+              "value": "YOUR_REVIEW_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "79d640d4-ec57-4ef2-b0d5-1e0ef61f7ade",
+              "name": "preset",
+              "value": "amazon_main",
+              "type": "string"
+            },
+            {
+              "id": "0b219eea-d805-46ab-8611-4aeb7fc6f07c",
+              "name": "previewOnly",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "e226ed33-f587-45e2-83a1-d43dcc613af4",
+              "name": "budgetPerRunUsd",
+              "value": 0.45,
+              "type": "number"
+            },
+            {
+              "id": "7fa2770b-2b14-4e6a-a3fa-b3d5c853bb3a",
+              "name": "maxImagesPerRun",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "0056682b-4e1f-41c6-b98a-9d18c20999e9",
+              "name": "maxFailedAttempts",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "790b674a-5e55-45f3-828e-8bd8ca93804c",
+              "name": "retryGeneration",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "ec91d2a8-4a84-469a-a5b8-9ed1335e37e0",
+      "name": "Batch settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        230,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const c = $input.first().json;\nconst folders = ['inputFolderId', 'approvedFolderId', 'reviewFolderId'];\nfor (const k of folders) {\n  if (typeof c[k] !== 'string' || !/^[A-Za-z0-9_-]+$/.test(c[k]) || c[k].startsWith('YOUR_')) {\n    throw new Error(`Set ${k} in Batch settings to a Google Drive folder ID.`);\n  }\n}\nif (new Set(folders.map(k => c[k])).size !== 3) {\n  throw new Error('Input, approved, and review folders must be three different folders.');\n}\nif (!['amazon_main', 'shopify_square'].includes(c.preset)) {\n  throw new Error('preset must be amazon_main or shopify_square.');\n}\nif (typeof c.previewOnly !== 'boolean') throw new Error('previewOnly must be a boolean.');\nif (!Number.isFinite(c.budgetPerRunUsd) || c.budgetPerRunUsd < 0.05 || c.budgetPerRunUsd > 5) {\n  throw new Error('budgetPerRunUsd must be between 0.05 and 5.');\n}\nif (!Number.isInteger(c.maxImagesPerRun) || c.maxImagesPerRun < 1 || c.maxImagesPerRun > 10) {\n  throw new Error('maxImagesPerRun must be a whole number from 1 to 10.');\n}\nif (!Number.isInteger(c.maxFailedAttempts) || c.maxFailedAttempts < 1 || c.maxFailedAttempts > 10) {\n  throw new Error('maxFailedAttempts must be a whole number from 1 to 10.');\n}\nif (!Number.isInteger(c.retryGeneration) || c.retryGeneration < 1) {\n  throw new Error('retryGeneration must be a positive whole number.');\n}\nreturn [{ json: c }];\n"
+      },
+      "id": "9c469c97-308d-4585-938d-90b486f04fc2",
+      "name": "Validate settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "trashed = false",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Validate settings').first().json.inputFolderId }}"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "ecfe29ea-30de-4bb7-a148-72693510950c",
+      "name": "List input photos",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        690,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "trashed = false",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Validate settings').first().json.approvedFolderId }}"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "63fcad9c-5709-4a41-a2dd-f8f3e257fdcd",
+      "name": "List approved photos",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        920,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "trashed = false",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Validate settings').first().json.reviewFolderId }}"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "d81b657b-841f-4e35-b1a4-9d7c78ed4d8f",
+      "name": "List review photos",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1150,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const c = $('Validate settings').first().json;\nconst read = name => $(name).all().map(i => i.json).filter(f => {\n  if (f.error) throw new Error(`${name} failed: ${typeof f.error === 'string' ? f.error : JSON.stringify(f.error)}`);\n  return Boolean(f.id);\n});\nconst source = read('List input photos').sort((a, b) =>\n  String(a.createdTime || '').localeCompare(String(b.createdTime || '')) || String(a.id).localeCompare(String(b.id)));\nconst existing = [...read('List approved photos'), ...read('List review photos')];\nconst saved = new Set();\nfor (const f of existing) {\n  const m = String(f.name || '').match(/^sf__(amazon_main|shopify_square)__([a-f0-9]+)__/);\n  if (m && m[1] === c.preset) saved.add(m[2]);\n}\nconst state = $getWorkflowStaticData('global');\nconst memory = state.signalForge || {};\nconst scope = `${c.inputFolderId}|${c.approvedFolderId}|${c.reviewFolderId}|${c.preset}`;\nconst sameScope = memory.scope === scope;\nconst failures = sameScope && memory.retryGeneration === c.retryGeneration ? (memory.failures || {}) : {};\n\nfunction fallbackHash(s) {\n  let out = '';\n  let h = 2166136261;\n  for (let round = 0; round < 4; round++) {\n    for (let i = 0; i < s.length; i++) {\n      h ^= s.charCodeAt(i);\n      h = Math.imul(h, 16777619);\n    }\n    h ^= round + 1;\n    h = Math.imul(h, 16777619);\n    out += (h >>> 0).toString(16).padStart(8, '0');\n  }\n  return out;\n}\n\nconst capacity = Math.min(c.maxImagesPerRun, Math.floor((c.budgetPerRunUsd - 0.005 + 1e-9) / 0.018));\nconst selected = [], skipped = [], seen = new Map();\nlet alreadySaved = 0;\nconst allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);\n\nfor (const f of source) {\n  const name = String(f.name || 'product');\n  const id = String(f.id);\n  const content = typeof f.md5Checksum === 'string' && /^[a-f0-9]+$/i.test(f.md5Checksum)\n    ? f.md5Checksum.toLowerCase()\n    : fallbackHash(`${id}|${f.modifiedTime || ''}|${f.version || ''}`);\n  const safe = name.replace(/\\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'product';\n  const row = {\n    sourceId: id, sourceName: name,\n    sourceUrl: `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`,\n    retryKey: `${c.preset}:${content}`,\n    outputName: `sf__${c.preset}__${content}__${id}__${safe}.jpg`,\n    preset: c.preset, status: '', details: '', savedFileId: ''\n  };\n  const skip = (status, details) => skipped.push({ ...row, status, details });\n\n  if (!allowed.has(f.mimeType)) { skip('skipped', 'Unsupported file type. Use JPEG, PNG, or WebP.'); continue; }\n  if (f.size !== undefined && (!Number.isFinite(Number(f.size)) || Number(f.size) <= 0 || Number(f.size) > 15 * 1024 * 1024)) {\n    skip('skipped', 'File is empty, has an invalid size, or exceeds 15 MiB.'); continue;\n  }\n  if (saved.has(content)) {\n    const prefix = `sf__${c.preset}__${content}__${id}__`;\n    if (existing.some(out => String(out.name || '').startsWith(prefix))) alreadySaved++;\n    else skip('duplicate', 'The same image content is already saved in an output folder.');\n    continue;\n  }\n  if (seen.has(content)) { skip('duplicate', `Same content as ${seen.get(content)}.`); continue; }\n  if (f.shared === false) { skip('skipped', 'File is not shared. Share the input folder by link so Photo Studio can download it.'); continue; }\n  seen.set(content, name);\n  if ((failures[row.retryKey] || 0) >= c.maxFailedAttempts) {\n    skip('retry_limit', `Stopped after ${c.maxFailedAttempts} failed attempts. Fix the file or change retryGeneration in Batch settings.`); continue;\n  }\n  if (selected.length >= capacity) { skip('deferred', 'Left for a later run because of the per-run image or budget limit.'); continue; }\n  selected.push({ ...row, status: 'selected' });\n}\nconst issueSignature = JSON.stringify(skipped.map(r => [r.sourceId, r.retryKey, r.status, r.status === 'duplicate' ? '' : r.details]));\nreturn [{ json: {\n  selected, skipped, alreadySaved,\n  hasWork: selected.length > 0,\n  budgetUsd: c.budgetPerRunUsd,\n  estimatedCostUsd: selected.length ? Number((0.005 + selected.length * 0.018).toFixed(3)) : 0,\n  issueSignature,\n  reportNeeded: selected.length > 0 || (skipped.length > 0 && (!sameScope || memory.issueSignature !== issueSignature))\n}}];\n"
+      },
+      "id": "22ccd240-c604-4f8c-bd21-5dbe524c1309",
+      "name": "Select unique photos within budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1be8815c-1eca-452d-b190-94925e1664ba",
+              "leftValue": "={{ $('Validate settings').first().json.previewOnly }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2e08875b-e6f8-4e88-b53d-37616c6936cb",
+      "name": "Preview only?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1610,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const p = $input.first().json;\nreturn [{ json: {\n  previewOnly: true,\n  message: 'No photos were processed and no files were saved. Set previewOnly to false in Batch settings to process photos.',\n  estimatedCostUsd: p.estimatedCostUsd,\n  alreadySaved: p.alreadySaved,\n  selected: p.selected,\n  skipped: p.skipped\n}}];\n"
+      },
+      "id": "94d82587-900a-48fd-9e97-0fcd23aa3517",
+      "name": "Show preview without processing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "16712364-c287-4437-85f9-0941fce3820d",
+              "leftValue": "={{ $json.hasWork }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f43d5028-2df8-43bd-95f2-517464908fb4",
+      "name": "Any photos selected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.apify.com/v2/acts/signalforge_hq~ai-ecommerce-product-photo-studio/run-sync-get-dataset-items?timeout=280&maxTotalChargeUsd=' + $json.budgetUsd }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ imageUrls: $json.selected.map(p => p.sourceUrl), preset: $('Validate settings').first().json.preset, shadow: 'none', outputFormat: 'jpeg' }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "3b5b0da0-a4c9-464c-a44f-4dc31b5ad5f1",
+      "name": "Create marketplace photos with Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2070,
+        -100
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const p = $('Select unique photos within budget').first().json;\nconst c = $('Validate settings').first().json;\nconst responses = p.hasWork ? $input.all().map(i => i.json).filter(r => Object.keys(r).length) : [];\nconst describe = e => {\n  if (!e) return '';\n  if (typeof e === 'string') return e;\n  return String(e.message || e.description || JSON.stringify(e));\n};\nconst generalError = responses.filter(r => !r.sourceUrl && r.error).map(r => describe(r.error)).join('; ');\nconst byUrl = new Map(responses.filter(r => r.sourceUrl).map(r => [r.sourceUrl, r]));\nconst report = p.skipped.map(r => ({ ...r }));\nconst images = [];\nfor (const s of p.selected) {\n  const r = byUrl.get(s.sourceUrl);\n  const row = { ...s };\n  const index = report.length;\n  if (!r || r.status !== 'ok' || typeof r.processedImageUrl !== 'string' || !r.processedImageUrl.startsWith('https://api.apify.com/')) {\n    row.status = 'failed';\n    row.details = describe(r && r.error) || generalError || 'Photo Studio returned no usable image for this file. Check the Apify run history.';\n    report.push(row);\n    continue;\n  }\n  const compliant = c.preset === 'amazon_main' ? r.amazonCompliant === true : r.shopifyCompliant === true;\n  row.status = compliant ? 'approved' : 'needs_review';\n  row.details = r.complianceDetails ? JSON.stringify(r.complianceDetails) : 'No compliance details returned.';\n  row.destinationFolderId = compliant ? c.approvedFolderId : c.reviewFolderId;\n  report.push(row);\n  images.push({ json: { kind: 'image', recordIndex: index, processedImageUrl: r.processedImageUrl } });\n}\nif (!images.length) return [{ json: { kind: 'none', stage: 'match', report } }];\nimages[0].json.report = report;\nreturn images;\n"
+      },
+      "id": "8237a9ec-81e7-4dd0-9447-448c6f92cf51",
+      "name": "Match photos to results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b9d9d876-94e3-4c8b-8f74-13c2e9f6cb05",
+              "leftValue": "={{ $json.kind === \"image\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9fc1c61c-2138-46fd-9f6b-3fe81de62af9",
+      "name": "Any images to save?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2530,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.processedImageUrl }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "c10b65df-c9be-4f7b-97f0-e2f6b4d9cdbd",
+      "name": "Download processed photos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2760,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const previous = $('Match photos to results').all();\nconst report = JSON.parse(JSON.stringify(previous[0].json.report));\nconst downloads = $input.all();\nif (downloads.length !== previous.length) {\n  throw new Error('Download count does not match the photo count. Check this execution before retrying.');\n}\nconst c = $('Validate settings').first().json;\nconst ready = [];\ndownloads.forEach((d, i) => {\n  const index = previous[i].json.recordIndex;\n  const row = report[index];\n  if (d.json.error || !d.binary || !d.binary.data) {\n    row.status = 'failed';\n    row.details = 'Could not download the processed image. ' + (d.json.error ? (typeof d.json.error === 'string' ? d.json.error : JSON.stringify(d.json.error)) : 'No image data returned.');\n    return;\n  }\n  ready.push({\n    json: { kind: 'image', recordIndex: index, outputName: row.outputName,\n      destinationFolderId: row.status === 'approved' ? c.approvedFolderId : c.reviewFolderId },\n    binary: { data: d.binary.data },\n    pairedItem: { item: i }\n  });\n});\nif (!ready.length) return [{ json: { kind: 'none', stage: 'download', report } }];\nready[0].json.report = report;\nreturn ready;\n"
+      },
+      "id": "7ce0f287-1843-4e2e-be90-37c826d8cf67",
+      "name": "Check downloaded photos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2990,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "20248126-cfc9-4d59-a564-69f4a92f88f5",
+              "leftValue": "={{ $json.kind === \"image\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "874ddc8a-a034-405f-a7c2-040346a49047",
+      "name": "Any downloads successful?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3220,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "data",
+        "name": "={{ $json.outputName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.destinationFolderId }}"
+        },
+        "options": {}
+      },
+      "id": "2091f882-1de3-478a-a029-f8294c298069",
+      "name": "Save photos by compliance result",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3450,
+        -200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.all();\nconst p = $('Select unique photos within budget').first().json;\nconst c = $('Validate settings').first().json;\nlet report;\nif (input.length === 1 && input[0].json.kind === 'none' && Array.isArray(input[0].json.report)) {\n  report = JSON.parse(JSON.stringify(input[0].json.report));\n} else {\n  const uploaded = $('Check downloaded photos').all();\n  report = JSON.parse(JSON.stringify(uploaded[0].json.report));\n  if (input.length !== uploaded.length) {\n    throw new Error('Drive upload count does not match the photo count. Check Drive before retrying.');\n  }\n  input.forEach((u, i) => {\n    const row = report[uploaded[i].json.recordIndex];\n    if (u.json.error || !u.json.id) {\n      row.status = 'failed';\n      row.details = 'Could not save the image to Google Drive. ' + (u.json.error ? (typeof u.json.error === 'string' ? u.json.error : JSON.stringify(u.json.error)) : 'Drive returned no file ID.');\n    } else {\n      row.savedFileId = String(u.json.id);\n    }\n  });\n}\nconst state = $getWorkflowStaticData('global');\nconst scope = `${c.inputFolderId}|${c.approvedFolderId}|${c.reviewFolderId}|${c.preset}`;\nconst old = state.signalForge || {};\nconst failures = old.scope === scope && old.retryGeneration === c.retryGeneration ? { ...(old.failures || {}) } : {};\nconst selectedIds = new Set(p.selected.map(s => s.sourceId));\nfor (const r of report) {\n  if (!selectedIds.has(r.sourceId)) continue;\n  if (r.status === 'failed') {\n    failures[r.retryKey] = (failures[r.retryKey] || 0) + 1;\n    r.details += ` Failed attempts: ${failures[r.retryKey]} of ${c.maxFailedAttempts}.`;\n  } else {\n    delete failures[r.retryKey];\n  }\n}\nstate.signalForge = {\n  scope, retryGeneration: c.retryGeneration, failures,\n  issueSignature: old.scope === scope ? (old.issueSignature ?? null) : null\n};\nif (!p.reportNeeded) {\n  state.signalForge.issueSignature = p.issueSignature;\n  return [{ json: { writeReport: false, message: 'No new photos or issues to report.', alreadySaved: p.alreadySaved } }];\n}\nconst columns = ['sourceId','sourceName','preset','status','details','outputName','savedFileId'];\nconst cell = value => {\n  let s = value == null ? '' : String(value);\n  if (/^[\\s]*[=+@-]/.test(s) || /^[\\t\\r\\n]/.test(s)) s = \"'\" + s;\n  return '\"' + s.replace(/\"/g, '\"\"') + '\"';\n};\nconst csv = [columns.map(cell).join(','), ...report.map(r => columns.map(k => cell(r[k])).join(','))].join('\\r\\n') + '\\r\\n';\nconst stamp = new Date().toISOString().replace(/[:.]/g, '-');\nreturn [{ json: { writeReport: true, csv, reportName: `photo-report-${stamp}-${$execution.id}.csv`, issueSignature: p.issueSignature } }];\n"
+      },
+      "id": "2d2a3b3a-53a7-45cb-8370-71ada9d172f3",
+      "name": "Build batch report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f6b1a9bf-eea7-4bb1-8f48-5690e8fa293e",
+              "leftValue": "={{ $json.writeReport }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3d2a48e3-58f1-4da3-b67f-b53b6e193081",
+      "name": "Save a CSV report?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3910,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ $('Build batch report').first().json.reportName }}"
+        }
+      },
+      "id": "cc8babe6-4b47-4605-9d95-ea25fc0f05b5",
+      "name": "Convert report to CSV file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        4140,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "data",
+        "name": "={{ $('Build batch report').first().json.reportName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Validate settings').first().json.reviewFolderId }}"
+        },
+        "options": {}
+      },
+      "id": "5ac8e16d-df86-41ee-8a0f-ef6280514198",
+      "name": "Save report to review folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4370,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const state = $getWorkflowStaticData('global');\nif (state.signalForge) {\n  state.signalForge.issueSignature = $('Build batch report').first().json.issueSignature;\n}\nreturn [{ json: { reportFileId: $input.first().json.id, message: 'Batch report saved to the review folder.' } }];\n"
+      },
+      "id": "180e2f28-ed66-4d32-a785-bea7ddbfceb9",
+      "name": "Remember reported issues",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4600,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Batch settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Batch settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch settings": {
+      "main": [
+        [
+          {
+            "node": "Validate settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate settings": {
+      "main": [
+        [
+          {
+            "node": "List input photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List input photos": {
+      "main": [
+        [
+          {
+            "node": "List approved photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List approved photos": {
+      "main": [
+        [
+          {
+            "node": "List review photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List review photos": {
+      "main": [
+        [
+          {
+            "node": "Select unique photos within budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select unique photos within budget": {
+      "main": [
+        [
+          {
+            "node": "Preview only?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preview only?": {
+      "main": [
+        [
+          {
+            "node": "Show preview without processing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Any photos selected?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any photos selected?": {
+      "main": [
+        [
+          {
+            "node": "Create marketplace photos with Apify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Match photos to results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create marketplace photos with Apify": {
+      "main": [
+        [
+          {
+            "node": "Match photos to results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match photos to results": {
+      "main": [
+        [
+          {
+            "node": "Any images to save?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any images to save?": {
+      "main": [
+        [
+          {
+            "node": "Download processed photos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build batch report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download processed photos": {
+      "main": [
+        [
+          {
+            "node": "Check downloaded photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check downloaded photos": {
+      "main": [
+        [
+          {
+            "node": "Any downloads successful?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any downloads successful?": {
+      "main": [
+        [
+          {
+            "node": "Save photos by compliance result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build batch report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save photos by compliance result": {
+      "main": [
+        [
+          {
+            "node": "Build batch report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build batch report": {
+      "main": [
+        [
+          {
+            "node": "Save a CSV report?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save a CSV report?": {
+      "main": [
+        [
+          {
+            "node": "Convert report to CSV file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert report to CSV file": {
+      "main": [
+        [
+          {
+            "node": "Save report to review folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save report to review folder": {
+      "main": [
+        [
+          {
+            "node": "Remember reported issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
