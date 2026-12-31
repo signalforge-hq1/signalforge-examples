@@ -64,6 +64,7 @@ async function warm() {
 }
 
 input.addEventListener("focus", warm);
+warm();
 
 document.querySelectorAll("[data-example]").forEach((btn) => {
   btn.addEventListener("click", () => {
