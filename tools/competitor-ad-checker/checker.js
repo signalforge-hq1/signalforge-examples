@@ -136,14 +136,33 @@ function render() {
     const tr = document.createElement("tr");
     const copy = document.createElement("td");
     copy.className = "ad-text";
-    copy.textContent = ad.text ? ad.text : "No text (image ad)";
+    const href = safeHref(ad.transparencyUrl);
+    const format = String(ad.format || "").toUpperCase();
+    if (ad.text) {
+      copy.textContent = ad.text;
+    } else if (format === "IMAGE") {
+      copy.textContent = "No text (image ad)";
+    } else if (format === "VIDEO") {
+      copy.textContent = "No text (video ad)";
+    } else {
+      copy.appendChild(document.createTextNode("Ad text not available — "));
+      if (href) {
+        const a = document.createElement("a");
+        a.href = href;
+        a.rel = "noopener noreferrer";
+        a.target = "_blank";
+        a.textContent = "view ad";
+        copy.appendChild(a);
+      } else {
+        copy.appendChild(document.createTextNode("view ad"));
+      }
+    }
     const adv = document.createElement("td");
     adv.textContent = text(ad.advertiserName);
     const fmt = document.createElement("td");
     fmt.textContent = formatText(ad.format);
     const link = document.createElement("td");
     link.className = "nowrap";
-    const href = safeHref(ad.transparencyUrl);
     if (href) {
       const a = document.createElement("a");
       a.href = href;
