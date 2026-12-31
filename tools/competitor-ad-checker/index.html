@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07080d">
 <title>Free Competitor Ad Checker | Signal Forge</title>
 <meta name="description" content="Enter a competitor's domain or name to see up to 10 of its current Google ads. Free, with no signup.">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="https://signalforge.dev/tools/competitor-ad-checker/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://signalforge.dev/tools/competitor-ad-checker/">
@@ -16,6 +16,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="stylesheet" href="/assets/compare.css">
 <style>
+#domain-hint[hidden],#results-domain-hint[hidden]{display:none}
 .checker-form{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
 .checker-form input{flex:1 1 280px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#12131d;color:var(--text);font:inherit}
 .checker-form button,.actions button{padding:12px 18px;border:0;border-radius:12px;background:#9333ea;color:#fff;font:inherit;font-weight:600;cursor:pointer}
@@ -56,8 +57,9 @@
 <p class="lead" data-copy="lead">Enter a competitor's domain or advertiser name to see up to 10 of its current Google ads, with the ad text, format, and the dates it was first and last shown. It's free and you don't need an account.</p>
 <form id="form" class="checker-form">
 <label for="advertiser" class="fine" style="width:100%">Advertiser domain or name</label>
-<input id="advertiser" name="advertiser" type="text" autocomplete="off" placeholder="shopify.com" maxlength="200" required>
+<input id="advertiser" name="advertiser" aria-describedby="domain-hint" type="text" autocomplete="off" placeholder="shopify.com" maxlength="200" required>
 <button id="submit" type="submit">Check ads</button>
+<p class="fine" id="domain-hint" style="width:100%;margin:0" hidden>This automated check finds ads pointing to this site, which can include other advertisers. For exact results, search by advertiser name.</p>
 </form>
 <div class="examples" aria-label="Example advertisers">
 <button type="button" data-example="shopify.com">shopify.com</button>
@@ -75,10 +77,11 @@
 </section>
 <section id="results" hidden>
 <p id="summary"></p>
+<p class="fine" id="results-domain-hint" hidden>This automated check shows ads pointing to this site, which can include other advertisers. For exact results, search by advertiser name.</p>
 <p id="scroll-hint">Swipe or scroll horizontally to see all columns →</p>
 <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-label="Competitor ads" aria-describedby="scroll-hint">
 <table class="ads-table">
-<caption>Current Google ads</caption>
+<caption id="ads-caption">Current Google ads</caption>
 <thead><tr><th>Ad text</th><th>Advertiser</th><th>Format</th><th class="nowrap">First shown</th><th class="nowrap">Last shown</th><th class="nowrap">View ad</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
@@ -122,6 +125,6 @@
 <p class="fine" data-copy="support">Send removal or support requests to <a href="mailto:support@signalforge.dev">support@signalforge.dev</a>.</p>
 </main>
 <footer><div>© 2026 Signal Forge · <a href="/">Home</a> · Questions or a correction? <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a></div></footer>
-<script src="/tools/competitor-ad-checker/checker.js?v=20261231-1" defer></script>
+<script src="/tools/competitor-ad-checker/checker.js?v=20261231-live" defer></script>
 </body>
 </html>

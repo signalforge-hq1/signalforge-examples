@@ -69,9 +69,23 @@ warm();
 document.querySelectorAll("[data-example]").forEach((btn) => {
   btn.addEventListener("click", () => {
     input.value = btn.getAttribute("data-example");
+    updateDomainHint();
     input.focus();
   });
 });
+
+function looksLikeDomain(value) {
+  const v = String(value || "").trim();
+  if (!v || /\s/.test(v) || /^AR\d{15,25}$/i.test(v)) return false;
+  if (/^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*adstransparency\.google\.com(?:\/|$)/i.test(v)) return false;
+  return v.includes(".") || v.includes("://") || v.includes("/");
+}
+
+function updateDomainHint() {
+  document.getElementById("domain-hint").hidden = !looksLikeDomain(input.value);
+}
+
+input.addEventListener("input", updateDomainHint);
 
 function text(value) {
   return value == null || value === "" ? "—" : String(value);
@@ -145,8 +159,15 @@ function render() {
   }
   csvBtn.disabled = ads.length === 0;
   const name = (current.advertiser && (current.advertiser.input || current.advertiser.value)) || advertiserValue;
+  const isDomain = current.advertiser ? current.advertiser.kind === "domain" : looksLikeDomain(name);
+  document.getElementById("results-domain-hint").hidden = !isDomain;
+  document.getElementById("ads-caption").textContent = isDomain ? "Current Google ads pointing to this site" : "Current Google ads";
   let line = name + ": " + ads.length + " current ad" + (ads.length === 1 ? "" : "s") + " shown (up to 10).";
   if (ads.length === 0) line = "No current Google ads were found for " + name + " in the United States.";
+  if (isDomain) {
+    line = name + ": " + ads.length + " current ad" + (ads.length === 1 ? "" : "s") + " pointing to this site shown (up to 10).";
+    if (ads.length === 0) line = name + ": no current Google ads pointing to this site were found in the United States.";
+  }
   if (current.cached) line += " Saved result from an earlier check today.";
   summary.textContent = line;
   results.classList.toggle("empty", ads.length === 0);
@@ -201,6 +222,7 @@ function messageFor(status, body) {
 retryBtn.addEventListener("click", () => {
   if (busy || !retryValue) return;
   input.value = retryValue;
+  updateDomainHint();
   form.requestSubmit();
 });
 
