@@ -47,14 +47,63 @@
 #copy-status{margin:8px 0 0;font-size:.85rem}
 #copy-status:empty{display:none}
 @media(max-width:900px){#scroll-hint{display:block}#results .table-wrap{-webkit-overflow-scrolling:touch}}
+.checker-info{margin-top:40px}
+.checker-info h2{margin-top:0}
+.checker-info h3{font-size:1.1rem;margin:24px 0 8px}
+.checker-info li{margin:10px 0}
+details code{overflow-wrap:anywhere}
+#retry-wrap[hidden]{display:none}
+#retry{padding:10px 18px;border:0;border-radius:12px;background:#9333ea;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.cta-board #copy-status{width:100%;margin:0}
+#results.empty .filter-label,#results.empty #filter,#results.empty .filter-break,#results.empty .table-wrap,#results.empty #scroll-hint{display:none!important}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why doesn't my company's careers page work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The checker needs a direct link to one of the eight supported job platforms. It doesn't recognize company names or careers pages on a company's own domain. Open any job from the company's careers page and look at the address; if that job is hosted on a supported platform, paste its link here."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the checker include job descriptions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The free check shows each job's title, department, location, employment type, and posting date, with a link to the original posting. A dash marks a missing detail."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How current are the results?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Results are reused for up to 10 minutes. If you need to confirm a posting before applying, open the original job."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the CSV include?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The CSV contains the rows currently displayed: company, job platform, title, department, location, remote status, employment type, posting date, and job URL. If the board has more than 50 openings, the free checker only exports from the first 50."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header><a class="brand" href="/"><img src="/signalforge-logo.png" alt="">Signal Forge</a></header>
 <main class="wrap">
 <p class="crumbs"><a href="/">Home</a> / Job checker</p>
 <h1 data-copy="h1">Check company job openings</h1>
-<p class="lead" data-copy="lead">Paste a public career-page URL to see current openings. Free, no signup. Up to 50 jobs, and 10 checks per hour.</p>
+<p class="lead" data-copy="lead">Paste a job board link to see who a company is hiring right now. Filter the openings or download them as a CSV. It's free and you don't need an account.</p>
 <form id="form" class="checker-form">
 <label for="url" class="fine" style="width:100%">Career page or job board URL</label>
 <input id="url" name="url" type="text" inputmode="url" autocomplete="off" placeholder="https://job-boards.greenhouse.io/duolingo" required>
@@ -65,28 +114,35 @@
 <button type="button" data-example="https://jobs.lever.co/palantir">Lever example</button>
 <button type="button" data-example="https://jobs.ashbyhq.com/linear">Ashby example</button>
 </div>
+<p class="fine" id="limits">Free limit: 10 checks per IP address per hour, including repeat checks. Across all visitors, the checker fetches up to 500 uncached checks per UTC day; after that, recently checked boards may still return saved results.</p>
 <details>
 <summary>Supported board URL formats</summary>
+<p>Paste the job board's own URL. You can leave off <code>https://</code>, and a link to a single job will show that company's whole board.</p>
 <ul>
-<li>Greenhouse: job-boards.greenhouse.io/company or boards.greenhouse.io/company</li>
-<li>Lever: jobs.lever.co/company or jobs.eu.lever.co/company</li>
-<li>Ashby: jobs.ashbyhq.com/company</li>
-<li>Workday: company.wdN.myworkdayjobs.com/site</li>
-<li>SmartRecruiters, Workable, Recruitee, and BambooHR board URLs</li>
+<li>Greenhouse: <code>job-boards.greenhouse.io/company</code> or <code>boards.greenhouse.io/company</code> (EU and embedded board links also work)</li>
+<li>Lever: <code>jobs.lever.co/company</code> or <code>jobs.eu.lever.co/company</code></li>
+<li>Ashby: <code>jobs.ashbyhq.com/company</code></li>
+<li>Workday: <code>company.wd5.myworkdayjobs.com/site</code> (any <code>wd</code> number) or <code>wd5.myworkdaysite.com/recruiting/company/site</code></li>
+<li>SmartRecruiters: <code>jobs.smartrecruiters.com/company</code> or <code>careers.smartrecruiters.com/company</code></li>
+<li>Workable: <code>apply.workable.com/company/</code> or <code>company.workable.com/</code></li>
+<li>Recruitee: <code>company.recruitee.com/</code></li>
+<li>BambooHR: <code>company.bamboohr.com/careers</code></li>
 </ul>
 </details>
 <p id="status" role="status" aria-live="polite"></p>
+<p id="retry-wrap" hidden><button id="retry" type="button">Try again</button></p>
 <section id="unavailable" class="monitor" hidden>
 <h2>Temporarily unavailable</h2>
-<p data-copy="unavailable">The free job checker is temporarily unavailable. You can still monitor a board with Jobs Monitor.</p>
-<p><a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Schedule this weekly on Apify</a></p>
-<p><a href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Developers: use the API on RapidAPI</a></p>
+<p id="unavailable-message" role="status">The checker or job board is temporarily unavailable. Try again shortly.</p>
+<p data-copy="unavailable">You can still schedule checks with the Greenhouse, Lever, Workday &amp; Ashby Jobs Scraper on Apify for $1.40 per 1,000 results.</p>
+<p><a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Monitor this board automatically</a></p>
+<p><a href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Developers: use the Jobs API on RapidAPI</a></p>
 </section>
 <section id="results" hidden>
 <p id="summary"></p>
-<label class="fine" for="filter">Filter results</label><br>
+<label class="fine filter-label" for="filter">Filter results</label><br class="filter-break">
 <input id="filter" class="filter" type="search" placeholder="Title, department, or location">
-<p id="no-matches" hidden>No matches</p>
+<p id="no-matches" hidden>No jobs match that filter. Try another word or clear the filter.</p>
 <p id="scroll-hint">Swipe or scroll horizontally to see all columns →</p>
 <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-label="Job openings" aria-describedby="scroll-hint">
 <table class="jobs-table">
@@ -99,23 +155,44 @@
 <button id="csv" type="button">Download CSV</button>
 </div>
 <div class="monitor">
-<h2 data-copy="cta">Monitor this board automatically</h2>
-<p data-copy="cta-note">Schedule weekly checks on Apify to get new, updated, or closed jobs.</p>
+<h2 data-copy="cta">Keep track of new jobs on this board</h2>
+<p data-copy="cta-note">Schedule the <a href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Greenhouse, Lever, Workday &amp; Ashby Jobs Scraper</a> on Apify. With "Only output changes" enabled, after the first run it reports only new, updated, and closed jobs. It costs $1.40 per 1,000 results.</p>
 <div class="cta-row">
-<a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Schedule this weekly on Apify</a>
+<a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Monitor this board automatically</a>
 <div class="cta-board">
 <span class="fine">Checked board URL</span>
 <code id="checked-board"></code>
-<button id="copy" type="button">Copy</button>
-</div>
-</div>
+<button id="copy" type="button">Copy board URL</button>
 <p id="copy-status" role="status" aria-live="polite"></p>
-<p><a href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Developers: use the API on RapidAPI</a></p>
+<span class="fine">Copy this URL and paste it into the Jobs Monitor's input on Apify.</span>
+</div>
+</div>
+<p><a href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Developers: use the Jobs API on RapidAPI</a></p>
 </div>
 </section>
-<p class="fine" data-copy="compliance">This is an automated check of publicly available job listings. Results may be up to 10 minutes old. The original job board is the source of truth. Signal Forge is not affiliated with the employers or job platforms shown.</p>
+<section class="checker-info" id="how-it-works">
+<h2>How it works</h2>
+<ol>
+<li><strong>Paste a job board URL.</strong> Open the company's careers page and copy the link from Greenhouse, Lever, Ashby, Workday, or one of the other supported platforms. To try it first, pick one of the example buttons; picking an example doesn't use a check.</li>
+<li><strong>Click Check jobs.</strong> The checker reads the board's public listings and shows the first 50 openings, or all of them if there are fewer.</li>
+<li><strong>Filter or download.</strong> Search by title, department, location, or employment type. Download CSV saves the rows currently displayed, so you can filter the list before exporting it.</li>
+</ol>
+</section>
+<section class="checker-info" id="faq">
+<h2>Frequently asked questions</h2>
+<h3>Why doesn't my company's careers page work?</h3>
+<p>The checker needs a direct link to one of the eight supported job platforms. It doesn't recognize company names or careers pages on a company's own domain. Open any job from the company's careers page and look at the address; if that job is hosted on a supported platform, paste its link here.</p>
+<h3>Does the checker include job descriptions?</h3>
+<p>No. The free check shows each job's title, department, location, employment type, and posting date, with a link to the original posting. A dash marks a missing detail.</p>
+<h3>How current are the results?</h3>
+<p>Results are reused for up to 10 minutes. If you need to confirm a posting before applying, open the original job.</p>
+<h3>What does the CSV include?</h3>
+<p>The CSV contains the rows currently displayed: company, job platform, title, department, location, remote status, employment type, posting date, and job URL. If the board has more than 50 openings, the free checker only exports from the first 50.</p>
+</section>
+<p class="fine" data-copy="compliance">This is an automated check of publicly available job listings. Results may be up to 10 minutes old; the original job board is the source of truth. Signal Forge is not affiliated with the employers or job platforms shown.</p>
+<p class="fine" data-copy="support">Send removal or support requests to <a href="mailto:support@signalforge.dev">support@signalforge.dev</a>.</p>
 </main>
 <footer><div>© 2026 Signal Forge · <a href="/">Home</a> · Questions or a correction? <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a></div></footer>
-<script src="/tools/job-checker/checker.js?v=20261230" defer></script>
+<script src="/tools/job-checker/checker.js?v=20261230-copy2" defer></script>
 </body>
 </html>

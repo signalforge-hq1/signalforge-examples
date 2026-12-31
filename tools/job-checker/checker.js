@@ -16,11 +16,21 @@ let busy = false;
 let current = null;
 let boardUrl = "";
 
+const retryBtn = document.getElementById("retry");
+const UNAVAILABLE_MESSAGE = "The checker or job board is temporarily unavailable. Try again shortly.";
+let retryUrl = "";
+
 function setStatus(text) { statusEl.textContent = text; }
 
-function showUnavailable() {
+function showRetry(url) {
+  retryUrl = url;
+  document.getElementById("retry-wrap").hidden = false;
+}
+
+function showUnavailable(message) {
   unavailable.hidden = false;
   results.hidden = true;
+  document.getElementById("unavailable-message").textContent = message || UNAVAILABLE_MESSAGE;
 }
 
 async function warm() {
@@ -36,8 +46,8 @@ async function warm() {
     if (s.ok) {
       const body = await s.json();
       if (body.enabled === false) {
-        showUnavailable();
-        setStatus("The free job checker is temporarily unavailable.");
+        showUnavailable(UNAVAILABLE_MESSAGE);
+        setStatus("");
         return;
       }
     }
@@ -159,8 +169,10 @@ function render() {
       }
     }
     if (current.truncated) line += " See the original board for all jobs.";
+    if (count === 0) line = name + " has no openings listed at the moment.";
     summary.textContent = line;
-    const none = filtered && jobs.length === 0;
+    results.classList.toggle("empty", count === 0);
+    const none = filtered && jobs.length === 0 && count > 0;
     document.getElementById("no-matches").hidden = !none;
   }
 }
@@ -214,18 +226,21 @@ copyBtn.addEventListener("click", async () => {
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    copyStatus.textContent = "Board URL selected. Copy it to use it.";
+    copyStatus.textContent = "Board URL selected. Copy it and paste it into the Jobs Monitor on Apify.";
   }
 });
 
 function messageFor(status, body) {
-  const code = body && body.error && body.error.code;
   const msg = body && body.error && body.error.message;
-  if (code === "checker_disabled") return "The free job checker is temporarily unavailable.";
   if (msg) return msg;
-  if (status === 429) return "You've reached the free limit. Try again later.";
   return "The checker could not complete this request. Try again.";
 }
+
+retryBtn.addEventListener("click", () => {
+  if (busy || !retryUrl) return;
+  input.value = retryUrl;
+  form.requestSubmit();
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -236,6 +251,8 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   document.getElementById("copy-status").textContent = "";
+  document.getElementById("retry-wrap").hidden = true;
+  retryUrl = "";
   busy = true;
   submit.disabled = true;
   results.hidden = true;
@@ -253,9 +270,16 @@ form.addEventListener("submit", async (event) => {
     });
     let body = null;
     try { body = await r.json(); } catch (e) { body = null; }
-    if (r.status === 503 && body && body.error && body.error.code === "checker_disabled") {
-      showUnavailable();
-      setStatus("The free job checker is temporarily unavailable.");
+    if (r.status === 503) {
+      const message = body && body.error && typeof body.error.message === "string" && body.error.message
+        ? body.error.message : UNAVAILABLE_MESSAGE;
+      showUnavailable(message);
+      setStatus("");
+      return;
+    }
+    if (r.status === 504) {
+      setStatus(body && body.error && body.error.message ? body.error.message : "This job board took too long to respond. Try again.");
+      showRetry(url);
       return;
     }
     if (!r.ok) {
@@ -270,7 +294,12 @@ form.addEventListener("submit", async (event) => {
     results.hidden = false;
     setStatus("");
   } catch (e) {
-    setStatus("The checker took too long to respond. Try again.");
+    if (ctrl.signal.aborted) {
+      setStatus("This board took too long to respond. Try checking it again.");
+      showRetry(url);
+    } else {
+      setStatus("The checker could not complete this request. Try again.");
+    }
   } finally {
     clearTimeout(wake);
     clearTimeout(stop);
