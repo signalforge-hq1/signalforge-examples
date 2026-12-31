@@ -70,6 +70,23 @@ function locationText(job) {
   return loc;
 }
 
+function postedText(job) {
+  const value = job.publishedAt;
+  if (typeof value === "string" && value) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (m) {
+      const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+      if (!Number.isNaN(d.getTime())) {
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return months[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear();
+      }
+    }
+    return value;
+  }
+  if (job.postedText) return String(job.postedText).replace(/^posted\s*/i, "").replace(/^./, (c) => c.toUpperCase());
+  return "—";
+}
+
 function safeHref(url) {
   if (typeof url !== "string") return null;
   try {
@@ -83,7 +100,7 @@ function visibleJobs() {
   if (!current) return [];
   const q = filter.value.trim().toLowerCase();
   if (!q) return current.jobs;
-  return current.jobs.filter((job) => [job.title, job.department, job.location].some((v) => String(v || "").toLowerCase().includes(q)));
+  return current.jobs.filter((job) => [job.title, job.department, job.location, job.employmentType].some((v) => String(v || "").toLowerCase().includes(q)));
 }
 
 function render() {
@@ -93,13 +110,26 @@ function render() {
     const tr = document.createElement("tr");
     const title = document.createElement("td");
     title.textContent = text(job.title);
+    if (job.employmentType) {
+      const employment = document.createElement("small");
+      employment.textContent = job.employmentType;
+      title.appendChild(employment);
+    }
     const dept = document.createElement("td");
     dept.textContent = text(job.department);
     const loc = document.createElement("td");
     loc.textContent = locationText(job);
     const posted = document.createElement("td");
-    posted.textContent = text(job.publishedAt);
+    posted.textContent = postedText(job);
+    posted.className = "nowrap";
+    if (job.publishedAt) {
+      const time = document.createElement("time");
+      time.dateTime = String(job.publishedAt);
+      time.textContent = posted.textContent;
+      posted.replaceChildren(time);
+    }
     const link = document.createElement("td");
+    link.className = "nowrap";
     const href = safeHref(job.url);
     if (href) {
       const a = document.createElement("a");
@@ -115,6 +145,24 @@ function render() {
     rows.appendChild(tr);
   }
   csvBtn.disabled = jobs.length === 0;
+  if (current) {
+    const name = current.board.companyName || current.board.slug;
+    const count = current.jobs.length;
+    const filtered = filter.value.trim() !== "";
+    let line;
+    if (filtered) {
+      line = name + ": " + jobs.length + " of " + count + " shown.";
+    } else {
+      line = name + ": " + count + " opening" + (count === 1 ? "" : "s") + " shown.";
+      if (current.truncated && typeof current.totalCount === "number" && current.totalCount > count) {
+        line = name + ": " + count + " of " + current.totalCount + " openings shown.";
+      }
+    }
+    if (current.truncated) line += " See the original board for all jobs.";
+    summary.textContent = line;
+    const none = filtered && jobs.length === 0;
+    document.getElementById("no-matches").hidden = !none;
+  }
 }
 
 function csvCell(value) {
@@ -156,11 +204,17 @@ csvBtn.addEventListener("click", downloadCsv);
 filter.addEventListener("input", render);
 copyBtn.addEventListener("click", async () => {
   if (!boardUrl) return;
+  const copyStatus = document.getElementById("copy-status");
   try {
     await navigator.clipboard.writeText(boardUrl);
-    setStatus("Board URL copied.");
+    copyStatus.textContent = "Board URL copied.";
   } catch (e) {
-    setStatus(boardUrl);
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById("checked-board"));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyStatus.textContent = "Board URL selected. Copy it to use it.";
   }
 });
 
@@ -181,6 +235,7 @@ form.addEventListener("submit", async (event) => {
     setStatus("Enter a valid job board URL.");
     return;
   }
+  document.getElementById("copy-status").textContent = "";
   busy = true;
   submit.disabled = true;
   results.hidden = true;
@@ -209,10 +264,7 @@ form.addEventListener("submit", async (event) => {
     }
     current = body.data;
     boardUrl = current.board && current.board.url ? current.board.url : url;
-    const name = current.board.companyName || current.board.slug;
-    let line = name + ": " + current.returnedCount + " opening" + (current.returnedCount === 1 ? "" : "s") + " shown.";
-    if (current.truncated) line += " Showing 50 openings. See the original board for all jobs.";
-    summary.textContent = line;
+    document.getElementById("checked-board").textContent = boardUrl;
     filter.value = "";
     render();
     results.hidden = false;

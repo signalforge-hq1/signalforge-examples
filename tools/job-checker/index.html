@@ -33,6 +33,20 @@
 .monitor{margin-top:28px;padding:22px;border:1px solid #a855f766;border-radius:16px;background:#12101d}
 .monitor[hidden],#results[hidden],#unavailable[hidden]{display:none}
 .filter{margin:12px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#12131d;color:var(--text);font:inherit;width:min(360px,100%)}
+.jobs-table .nowrap{white-space:nowrap;overflow-wrap:normal}
+.jobs-table .nowrap a{white-space:nowrap;overflow-wrap:normal}
+.jobs-table{min-width:820px}
+#scroll-hint{display:none;margin:16px 0 -12px;color:var(--accent);font-size:.9rem;font-weight:600}
+#no-matches[hidden],#results .table-wrap[hidden]{display:none}
+.monitor h2{margin-top:0}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.cta-board{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;flex:1 1 320px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b0a12}
+.cta-board .fine{width:100%}
+#checked-board{overflow-wrap:anywhere;font-size:.9rem;min-width:0}
+.cta-board button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+#copy-status{margin:8px 0 0;font-size:.85rem}
+#copy-status:empty{display:none}
+@media(max-width:900px){#scroll-hint{display:block}#results .table-wrap{-webkit-overflow-scrolling:touch}}
 </style>
 </head>
 <body>
@@ -65,34 +79,43 @@
 <section id="unavailable" class="monitor" hidden>
 <h2>Temporarily unavailable</h2>
 <p data-copy="unavailable">The free job checker is temporarily unavailable. You can still monitor a board with Jobs Monitor.</p>
-<p><a class="btn" href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Jobs Monitor on RapidAPI</a>
-<a href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Jobs Monitor on Apify</a></p>
+<p><a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Schedule this weekly on Apify</a></p>
+<p><a href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Developers: use the API on RapidAPI</a></p>
 </section>
 <section id="results" hidden>
 <p id="summary"></p>
 <label class="fine" for="filter">Filter results</label><br>
 <input id="filter" class="filter" type="search" placeholder="Title, department, or location">
-<div class="table-wrap" tabindex="0">
-<table>
+<p id="no-matches" hidden>No matches</p>
+<p id="scroll-hint">Swipe or scroll horizontally to see all columns →</p>
+<div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-label="Job openings" aria-describedby="scroll-hint">
+<table class="jobs-table">
 <caption>Current openings</caption>
-<thead><tr><th>Job title</th><th>Department</th><th>Location</th><th>Posted</th><th>View job</th></tr></thead>
+<thead><tr><th>Job title</th><th>Department</th><th>Location</th><th class="nowrap">Posted</th><th class="nowrap">View job</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
 </div>
 <div class="actions">
 <button id="csv" type="button">Download CSV</button>
-<button id="copy" type="button">Copy board URL</button>
 </div>
 <div class="monitor">
 <h2 data-copy="cta">Monitor this board automatically</h2>
-<p data-copy="cta-note">Jobs Monitor can check a board on a schedule and report new, updated, or closed jobs.</p>
-<p><a class="btn" href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Monitor this board automatically</a></p>
-<p><a href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Jobs Monitor on Apify</a></p>
+<p data-copy="cta-note">Schedule weekly checks on Apify to get new, updated, or closed jobs.</p>
+<div class="cta-row">
+<a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Schedule this weekly on Apify</a>
+<div class="cta-board">
+<span class="fine">Checked board URL</span>
+<code id="checked-board"></code>
+<button id="copy" type="button">Copy</button>
+</div>
+</div>
+<p id="copy-status" role="status" aria-live="polite"></p>
+<p><a href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Developers: use the API on RapidAPI</a></p>
 </div>
 </section>
 <p class="fine" data-copy="compliance">This is an automated check of publicly available job listings. Results may be up to 10 minutes old. The original job board is the source of truth. Signal Forge is not affiliated with the employers or job platforms shown.</p>
 </main>
 <footer><div>© 2026 Signal Forge · <a href="/">Home</a> · Questions or a correction? <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a></div></footer>
-<script src="/tools/job-checker/checker.js" defer></script>
+<script src="/tools/job-checker/checker.js?v=20261230" defer></script>
 </body>
 </html>
