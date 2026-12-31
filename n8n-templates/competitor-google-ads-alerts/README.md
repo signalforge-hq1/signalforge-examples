@@ -1,0 +1,12 @@
+# Competitor Google Ads alerts (n8n)
+
+Checks one or more advertisers in the Google Ads Transparency Center on a schedule and sends a single Slack or Gmail digest when ads are new or changed. The first run saves a baseline without alerting.
+
+It uses the [Signal Forge Competitor Ad Monitor API on RapidAPI](https://rapidapi.com/signalforgehq1/api/google-ads-transparency-scraper-competitor-ad-monitor-api). It has a free plan of 100 requests a month.
+
+## Setup
+1. In n8n, choose **Import from File** and select `competitor-google-ads-alerts.n8n.json`.
+2. Add your RapidAPI key as an HTTP header credential (`X-RapidAPI-Key`). No key is stored in this file.
+3. Connect Slack or Gmail, set the advertisers to watch, and activate the workflow.
+
+The sticky notes inside the workflow explain each step and how to customize it. Questions: hello@signalforge.dev

@@ -1,0 +1,698 @@
+{
+  "name": "Monitor competitor Google Ads and send change alerts to Slack or Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a8e775fb-16e9-5a74-9b2b-ad75f59f4e78",
+      "name": "Every Monday at 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        60,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "79b17687-aa3a-5ad6-81c6-51789c8cc306",
+      "name": "Run Manual Preview",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3abebbe3-14f1-5962-a8c9-8336321d741f",
+              "name": "rapidApiHost",
+              "value": "YOUR_RAPIDAPI_HOST",
+              "type": "string"
+            },
+            {
+              "id": "3c7c58cb-1dc7-532d-96c7-04ac3ded7b7f",
+              "name": "targets",
+              "value": "shopify.com, stripe.com",
+              "type": "string"
+            },
+            {
+              "id": "ef65ff61-4b70-5992-b844-a9e38ac92c36",
+              "name": "region",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "852be140-8869-57d7-a0fb-706c70420900",
+              "name": "format",
+              "value": "ALL",
+              "type": "string"
+            },
+            {
+              "id": "f6eee1b9-202b-596c-bb38-9b530af61782",
+              "name": "keywords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "ffc81ae3-03cd-568d-9498-1522935e66fa",
+              "name": "maxAds",
+              "value": 40,
+              "type": "number"
+            },
+            {
+              "id": "18d3fd95-c4aa-55ed-8cf5-b48340dec659",
+              "name": "enrich",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "0610e848-1c35-550d-ba88-9e3b74dd1b9b",
+              "name": "delivery",
+              "value": "slack",
+              "type": "string"
+            },
+            {
+              "id": "06978638-c9a1-587a-82e2-e3bfec91e537",
+              "name": "slackChannel",
+              "value": "YOUR_SLACK_CHANNEL",
+              "type": "string"
+            },
+            {
+              "id": "fc557c9b-e847-5341-9b37-3f8d7f32cff2",
+              "name": "emailTo",
+              "value": "YOUR_EMAIL_ADDRESS",
+              "type": "string"
+            },
+            {
+              "id": "caeb73d9-71db-54b5-9b59-c3bb60d72cf0",
+              "name": "maxAlerts",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "f47a4a7f-f772-5c45-adfe-773021cd1ead",
+              "name": "sendFirstRunDigest",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "77443f8d-2b0b-5a87-b0f4-b2bfc5257ae5",
+              "name": "alertPreviouslyUnseen",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "35c30e27-444e-5505-9e40-5e61a2941360",
+              "name": "alertMissingAds",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "fa0cf634-7793-52fb-bc14-a6b4efd874d4",
+              "name": "alertFailedTargets",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "29a86c29-f546-5cfe-9e41-fe633e5485f5",
+              "name": "sendManualTest",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "c49e6ee2-0aca-528a-bc6d-611684cc5493",
+              "name": "resetSavedAds",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "1b7b2329-4665-5ccb-b584-4b24425d1847",
+      "name": "Set Ad Monitor Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $input.first().json;\nconst split = value => [...new Set(String(value || '').split(/[,\\n]/).map(s => s.trim()).filter(Boolean))];\nconst targets = split(cfg.targets);\nlet region = String(cfg.region || 'US').trim().toUpperCase();\nif (region === 'UK') region = 'GB';\nconst format = String(cfg.format || 'ALL').trim().toUpperCase();\nconst keywords = split(cfg.keywords);\nconst maxAds = Number(cfg.maxAds);\nconst maxAlerts = Number(cfg.maxAlerts);\nconst host = String(cfg.rapidApiHost || '').trim().toLowerCase();\nconst delivery = String(cfg.delivery || 'slack').trim().toLowerCase();\n\nif (!targets.length || targets.length > 2) throw new Error('Set Ad Monitor Settings: enter 1 or 2 competitors in targets. Use another copy of the workflow for more competitors.');\nif (targets.some(t => t.length > 2048)) throw new Error('Each target must be 2048 characters or fewer.');\nif (region !== 'ALL' && !/^[A-Z]{2}$/.test(region)) throw new Error('Set region to a two-letter country code such as US or GB, or to ALL.');\nif (!['ALL', 'TEXT', 'IMAGE', 'VIDEO'].includes(format)) throw new Error('Set format to ALL, TEXT, IMAGE, or VIDEO.');\nif (!Number.isInteger(maxAds) || maxAds < 1 || maxAds > 100) throw new Error('Set maxAds to a whole number from 1 to 100.');\nif (!Number.isInteger(maxAlerts) || maxAlerts < 1 || maxAlerts > 30) throw new Error('Set maxAlerts to a whole number from 1 to 30.');\nif (keywords.length > 20 || keywords.some(k => k.length > 100)) throw new Error('Use up to 20 keywords, each 100 characters or fewer.');\nif (!/^[a-z0-9-]+\\.p\\.rapidapi\\.com$/.test(host)) throw new Error('Set rapidApiHost to the X-RapidAPI-Host value from the Signal Forge API page on RapidAPI, without https://.');\nif (!['slack', 'email', 'both'].includes(delivery)) throw new Error('Set delivery to slack, email, or both.');\n\nconst manual = $('Run Manual Preview').isExecuted;\nconst sendManualTest = cfg.sendManualTest === true;\nconst willDeliver = !manual || sendManualTest;\nconst slackChannel = String(cfg.slackChannel || '').trim().replace(/^#/, '');\n// Prefix public channel names; leave Slack channel IDs as entered.\nconst slackDestination = !slackChannel || /^[CGD][A-Z0-9]{6,}$/.test(slackChannel)\n  ? slackChannel : '#' + slackChannel;\nconst emailTo = String(cfg.emailTo || '').trim();\nif (willDeliver && delivery !== 'email' && (!slackChannel || slackChannel === 'YOUR_SLACK_CHANNEL')) {\n  throw new Error('Set slackChannel in Set Ad Monitor Settings.');\n}\nif (willDeliver && delivery !== 'slack' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailTo)) {\n  throw new Error('Set emailTo in Set Ad Monitor Settings to the recipient address.');\n}\n\nreturn [{ json: {\n  host,\n  request: { targets, region, format, keywords, maxAds, enrich: cfg.enrich === true, onlyChanges: false },\n  startedAt: new Date().toISOString(),\n  manual,\n  sendManualTest,\n  delivery,\n  slackChannel: slackDestination,\n  emailTo,\n  maxAlerts,\n  sendFirstRunDigest: cfg.sendFirstRunDigest === true,\n  alertPreviouslyUnseen: cfg.alertPreviouslyUnseen === true,\n  alertMissingAds: cfg.alertMissingAds === true,\n  alertFailedTargets: cfg.alertFailedTargets !== false,\n  resetSavedAds: cfg.resetSavedAds === true\n} }];"
+      },
+      "id": "8448a992-98ac-5cb3-8cba-b43e66f3e7e6",
+      "name": "Prepare Ad Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://' + $json.host + '/v1/ads/monitor' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "={{ $json.host }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "8eaf81d1-6b29-554f-ac00-61acfc3b1b4d",
+      "name": "Fetch Competitor Ads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Prepare Ad Request').first().json;\nconst req = cfg.request;\nconst res = $input.first().json || {};\nconst status = Number(res.statusCode || 0);\nlet body = res.body;\nif (typeof body === 'string') {\n  try { body = JSON.parse(body); } catch (e) { body = null; }\n}\nif (status < 200 || status >= 300) {\n  const detail = body && typeof body.error === 'string' ? body.error + ': ' + (body.message || '') : body && body.error ? (body.error.code || '') + ': ' + (body.error.message || '') :\n    (res.error && (res.error.message || String(res.error))) || 'No response from the API';\n  const retry = res.headers && (res.headers['retry-after'] || res.headers['Retry-After']);\n  throw new Error('Ad request failed (HTTP ' + (status || 'none') + '). ' + detail +\n    (retry ? ' Retry after ' + retry + ' seconds.' : '') + ' Saved ads were not changed.');\n}\nconst data = body && body.data;\nif (!data || !Array.isArray(data.ads) || !Array.isArray(data.summaries)) {\n  throw new Error('The API returned an unexpected response. Saved ads were not changed.');\n}\n\nconst stored = $getWorkflowStaticData('global');\nconst previous = cfg.resetSavedAds ? {} : (stored.signalForgeAds && stored.signalForgeAds.monitors) || {};\nconst monitors = JSON.parse(JSON.stringify(previous));\nconst events = [];\nconst baseline = [];\nconst warnings = [];\nlet checked = 0;\n\nconst keyFor = target => JSON.stringify([target, req.region, req.format, [...req.keywords].map(k => k.toLowerCase()).sort()]);\nconst present = v => v !== null && v !== undefined && v !== '';\nconst imageOf = ad => ad.previewImageUrl || (ad.previewKind === 'image' ? ad.creativeUrl : null) || null;\n\nfunction snapshot(ad, old) {\n  const creativeRegions = ad.regionsSource === 'creative' && Array.isArray(ad.regions) ? [...ad.regions].sort() : null;\n  return {\n    creativeId: ad.creativeId,\n    format: present(ad.format) && ad.format !== 'UNKNOWN' ? ad.format : (old && old.format) || ad.format || null,\n    advertiserId: ad.advertiserId || (old && old.advertiserId) || null,\n    advertiserName: ad.advertiserName || (old && old.advertiserName) || null,\n    domain: ad.domain || (old && old.domain) || null,\n    imageUrl: imageOf(ad) || (old && old.imageUrl) || null,\n    adText: (ad.enriched && ad.adText) || (old && old.adText) || null,\n    regions: creativeRegions || (old && old.regions) || null,\n    firstShownAt: ad.firstShownAt || (old && old.firstShownAt) || null,\n    transparencyUrl: ad.transparencyUrl || (old && old.transparencyUrl) || null,\n    lastSeenAt: cfg.startedAt,\n    missingCount: 0,\n    missingReported: false\n  };\n}\n\nfor (const target of req.targets) {\n  const key = keyFor(target);\n  const summary = data.summaries.find(s => s.target === target);\n  if (!summary || !['success', 'no_ads_found'].includes(summary.status)) {\n    const err = (data.errors || []).find(e => e.target === target);\n    warnings.push(target + ': ' + ((err && err.message) || (summary && summary.error) || 'No result returned') + ' Previous ads were kept.');\n    continue;\n  }\n  checked++;\n  const prior = monitors[key];\n  const current = new Map();\n  for (const ad of data.ads) {\n    if (ad.target === target && ad.creativeId && !current.has(ad.creativeId)) current.set(ad.creativeId, ad);\n  }\n  if (summary.status === 'success' && current.size === 0) {\n    throw new Error('The API marked ' + target + ' successful but returned no ads. Saved ads were not changed.');\n  }\n\n  if (!prior) {\n    const ads = Object.create(null);\n    for (const [id, ad] of current) {\n      ads[id] = snapshot(ad, null);\n      baseline.push({ type: 'baseline', target, ...ads[id] });\n    }\n    monitors[key] = { checkedAt: cfg.startedAt, ads };\n    continue;\n  }\n\n  const ads = Object.assign(Object.create(null), prior.ads);\n  const cutoff = Date.parse(prior.checkedAt);\n  for (const [id, ad] of current) {\n    const old = ads[id];\n    const next = snapshot(ad, old);\n    if (!old) {\n      const first = Date.parse(ad.firstShownAt || '');\n      if (Number.isFinite(first) && first > cutoff) {\n        events.push({ type: 'new', target, ...next });\n      } else {\n        const item = { type: 'previously_unseen', target, ...next };\n        if (cfg.alertPreviouslyUnseen) events.push(item);\n      }\n    } else {\n      const changes = [];\n      const compare = (field, before, after) => {\n        if (!present(before) || !present(after)) return;\n        const a = Array.isArray(before) ? before.join(', ') : String(before);\n        const b = Array.isArray(after) ? after.join(', ') : String(after);\n        if (a !== b) changes.push({ field, before: a, after: b });\n      };\n      compare('format', old.format, ad.format !== 'UNKNOWN' ? ad.format : null);\n      compare('advertiser', old.advertiserName, ad.advertiserName);\n      compare('advertiser ID', old.advertiserId, ad.advertiserId);\n      compare('domain', old.domain, ad.domain);\n      compare('preview image', old.imageUrl, imageOf(ad));\n      if (ad.enriched) compare('ad text', old.adText, ad.adText);\n      if (ad.regionsSource === 'creative') compare('regions', old.regions, next.regions);\n      if (old.missingReported) changes.push({ field: 'presence', before: 'missing', after: 'returned again' });\n      if (changes.length) events.push({ type: 'changed', target, ...next, changes });\n    }\n    ads[id] = next;\n  }\n\n  for (const id of Object.keys(ads)) {\n    if (current.has(id)) continue;\n    const old = { ...ads[id] };\n    if (summary.reachedEnd === true) {\n      old.missingCount = (old.missingCount || 0) + 1;\n      if (old.missingCount >= 2 && !old.missingReported) {\n        old.missingReported = true;\n        if (cfg.alertMissingAds) events.push({ type: 'possibly_stopped', target, ...old });\n      }\n    } else if (!old.missingReported) {\n      old.missingCount = 0;\n    }\n    ads[id] = old;\n  }\n\n  // Keep saved history small. Current ads are retained before older ones.\n  const entries = Object.keys(ads);\n  if (entries.length > 1000) {\n    entries.sort((a, b) => Date.parse(ads[b].lastSeenAt) - Date.parse(ads[a].lastSeenAt));\n    for (const id of entries.slice(1000)) delete ads[id];\n  }\n  monitors[key] = { checkedAt: cfg.startedAt, ads };\n}\n\nif (checked === 0) {\n  throw new Error('No advertiser could be checked. ' + warnings.join(' ') + ' Saved ads were not changed.');\n}\nfor (const err of data.errors || []) {\n  if (!warnings.some(w => w.startsWith(err.target + ':'))) {\n    warnings.push(err.target + ': ' + err.message);\n  }\n}\n\n// Forget monitors for removed targets or changed filters.\nconst activeKeys = new Set(req.targets.map(keyFor));\nfor (const key of Object.keys(monitors)) {\n  if (!activeKeys.has(key)) delete monitors[key];\n}\n\nconst counts = {\n  new: events.filter(e => e.type === 'new').length,\n  changed: events.filter(e => e.type === 'changed').length,\n  previouslyUnseen: events.filter(e => e.type === 'previously_unseen').length,\n  possiblyStopped: events.filter(e => e.type === 'possibly_stopped').length\n};\nlet shown = events;\nconst isPreview = cfg.manual;\nlet subject = 'Competitor Google Ads: ' + counts.new + ' new, ' + counts.changed + ' changed';\nif (counts.previouslyUnseen) subject += ', ' + counts.previouslyUnseen + ' previously unseen';\nif (counts.possiblyStopped) subject += ', ' + counts.possiblyStopped + ' possibly stopped';\n\nif (shown.length === 0 && baseline.length && (cfg.sendFirstRunDigest || isPreview)) {\n  shown = baseline;\n  subject = 'Competitor Google Ads: first check found ' + baseline.length + ' ads';\n} else if (shown.length === 0 && warnings.length) {\n  subject = 'Competitor Google Ads: some checks were incomplete';\n} else if (shown.length === 0 && isPreview) {\n  subject = 'Competitor Google Ads: no changes found';\n}\nif (isPreview) subject = '[Test] ' + subject;\n\nconst shouldAlert = events.length > 0 ||\n  (cfg.sendFirstRunDigest && baseline.length > 0) ||\n  (cfg.alertFailedTargets && warnings.length > 0) ||\n  (cfg.manual && cfg.sendManualTest);\n\nconst labels = {\n  new: 'New ad', changed: 'Changed ad', previously_unseen: 'Older ad not seen before',\n  possibly_stopped: 'Possibly stopped', baseline: 'Current ad'\n};\nconst shorten = (value, limit) => {\n  const s = String(value == null ? '' : value).replace(/\\s+/g, ' ').trim();\n  return s.length > limit ? s.slice(0, limit - 1) + '…' : s;\n};\nconst slackEscape = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nfunction render(slack) {\n  const esc = s => slack ? slackEscape(s) : String(s);\n  const lines = ['Region: ' + req.region + ' | Format: ' + req.format];\n  for (const e of shown.slice(0, cfg.maxAlerts)) {\n    lines.push('');\n    lines.push(esc(labels[e.type] + ' | ' + e.target + ' | ' + (e.advertiserName || 'Unknown advertiser') + ' | ' + (e.format || 'UNKNOWN')));\n    for (const c of e.changes || []) {\n      lines.push(esc('  ' + c.field + ': ' + shorten(c.before, 180) + ' -> ' + shorten(c.after, 180)));\n    }\n    if (e.adText && e.type !== 'changed') lines.push(esc(shorten(e.adText, 240)));\n    if (e.transparencyUrl && /^https:\\/\\/adstransparency\\.google\\.com\\//.test(e.transparencyUrl)) {\n      lines.push(slack ? '<' + slackEscape(e.transparencyUrl) + '|View in Google Ads Transparency Center>' : e.transparencyUrl);\n    }\n  }\n  if (shown.length > cfg.maxAlerts) {\n    lines.push('', (shown.length - cfg.maxAlerts) + ' more ads are listed in this workflow execution.');\n  }\n  if (warnings.length) {\n    lines.push('', 'Incomplete checks:');\n    for (const w of warnings) lines.push(esc('- ' + w));\n  }\n  if (data.summaries.some(s => s.status === 'success' && s.reachedEnd === false)) {\n    lines.push('', 'Some advertisers have more ads than this check returned.');\n  }\n  return lines.join('\\n');\n}\n\nreturn [{ json: {\n  shouldAlert,\n  manual: cfg.manual,\n  endManualPreview: cfg.manual && !cfg.sendManualTest,\n  useSlack: cfg.delivery === 'slack' || cfg.delivery === 'both',\n  useEmail: cfg.delivery === 'email' || cfg.delivery === 'both',\n  delivery: cfg.delivery,\n  subject,\n  slackText: subject + '\\n' + render(true),\n  emailText: render(false),\n  counts,\n  events,\n  baseline,\n  warnings,\n  nextState: { version: 1, monitors }\n} }];"
+      },
+      "id": "1ec85ce9-78c8-5850-ba2c-f4917597caaf",
+      "name": "Detect Ad Changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "29d0ddf9-b3d3-57c3-9d04-64d77a7f5678",
+              "leftValue": "={{ $('Detect Ad Changes').first().json.endManualPreview }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "93f4197a-0c37-5845-91a2-12fe10cb2168",
+      "name": "If This Is a Manual Preview",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c4f4af66-eca7-5a1d-be51-c827691d4d84",
+      "name": "End Manual Preview",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d72c9af2-9eaf-502b-9e0e-6d6f934cd732",
+              "leftValue": "={{ $('Detect Ad Changes').first().json.shouldAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1d5ed872-2e97-59e1-9752-0c1bfc33ee71",
+      "name": "If There Is an Alert",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "661ae453-9281-55b5-a679-ccd1418050ce",
+              "leftValue": "={{ $('Detect Ad Changes').first().json.useSlack }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "18b9e6d5-fd88-5c05-8d0c-e8d545b02bcd",
+      "name": "If Using Slack",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Prepare Ad Request').first().json.slackChannel }}",
+          "mode": "name"
+        },
+        "text": "={{ $('Detect Ad Changes').first().json.slackText }}",
+        "otherOptions": {}
+      },
+      "id": "d75267b8-3f4b-5998-b47e-600d2a117a50",
+      "name": "Send Ad Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2040,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "184d7091-f055-539a-9267-08add4ca56d4",
+              "leftValue": "={{ $('Detect Ad Changes').first().json.useEmail }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "090ef478-e793-599d-812c-405695e99581",
+      "name": "If Also Sending Email",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Prepare Ad Request').first().json.emailTo }}",
+        "subject": "={{ $('Detect Ad Changes').first().json.subject }}",
+        "emailType": "text",
+        "message": "={{ $('Detect Ad Changes').first().json.emailText }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b8ae5dff-0e25-5fa5-910d-5845eac9d98f",
+      "name": "Email Ad Alert via Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2480,
+        220
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const pending = $('Detect Ad Changes').first().json;\nconst stored = $getWorkflowStaticData('global');\nstored.signalForgeAds = pending.nextState;\nreturn [{ json: { saved: true, counts: pending.counts, warnings: pending.warnings } }];"
+      },
+      "id": "e4d39531-58dd-5c56-a75e-0a4909509df9",
+      "name": "Save Ad Snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Signal Forge Competitor Google Ads Alerts\n\n### How it works\nFor marketing teams and agencies following competitors. Every Monday at 9 AM, one request to the Signal Forge Google Ads Transparency API on RapidAPI checks up to two advertisers. For more advertisers, use another copy of the workflow. The workflow sends a Slack or Gmail digest of new and changed ads. The first scheduled run saves a baseline.\n\n### Setup\n1. Subscribe to the API on RapidAPI. In **Fetch Competitor Ads**, create a Header Auth credential named `X-RapidAPI-Key` with your key as its value.\n2. In **Set Ad Monitor Settings**, replace `rapidApiHost` with the host shown on RapidAPI and edit `targets`.\n3. Set `slackChannel` and add Slack credentials to **Send Ad Alert to Slack**. For email, set `delivery` to `email` and configure `emailTo` and **Email Ad Alert via Gmail** with Gmail OAuth2.\n4. Execute **Run Manual Preview** and inspect **Detect Ad Changes**. Save and publish the workflow.\n\n### Customization\nEdit **Set Ad Monitor Settings** to change countries, formats, or alerts. Google may return only part of an advertiser's ads.",
+        "height": 1000,
+        "width": 760,
+        "color": 1
+      },
+      "id": "e1fd81f3-2ab8-5730-b7b9-26cbcb0dd3b3",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## History, notifications and limits\n\n**Detection:** The RapidAPI endpoint matches ads by creative ID. This workflow compares saved ads itself. An unseen creative is **new** if Google first showed it after the previous successful check. Older creatives that appear later are saved quietly unless `alertPreviouslyUnseen` is on. **Changed** means a difference in format, advertiser, domain, preview image, ad text or regions. Missing details and normal updates to `lastShownAt` and `daysRunning` do not trigger a change.\n\n**Enrichment:** Set `enrich` to true for ad text and country details. Ad text is not available for every ad.\n\n**Missing ads:** `alertMissingAds` reports an ad after two consecutive complete checks without it. If a result reaches `maxAds`, missing ads from that check are not reported as stopped.\n\n**Failures:** A failed request stops the workflow without replacing saved history. If only some advertisers fail, their previous ads are kept, other advertisers are processed, and `alertFailedTargets` adds a warning to the digest. For HTTP 429, wait for the time given in the error. Do not add immediate retries.\n\n**Saving:** History is saved after every selected notification succeeds, or immediately when there is no alert. Sent alerts are not repeated while the ad remains in history. If Slack succeeds and Gmail fails in `both` mode, the next run can resend the Slack message. Choose an error workflow in n8n's workflow settings to hear about failed runs.\n\n**Manual tests:** A manual preview makes a real API request, which counts toward your RapidAPI quota. It sends nothing and saves nothing. To send one test message, turn on `sendManualTest`, run manually, then turn it off.\n\n**Resetting:** Changing a target's region, format or keywords starts a separate baseline. To reset everything, set `resetSavedAds` to true for one scheduled run, then set it back to false.\n\n**Limits:** One region and up to 100 ads per advertiser per check. History lives in this workflow's static data, up to 1,000 ads per advertiser, so keep the workflow saved and avoid overlapping runs. The Monday schedule uses the workflow's time zone, or your n8n instance's time zone.\n\nUses built-in n8n nodes only, including workflow static data. Imported and checked with n8n 2.50.21. Help: hello@signalforge.dev or [Signal Forge](https://signalforge.dev).",
+        "height": 1400,
+        "width": 760,
+        "color": 7
+      },
+      "id": "071d07a1-1945-57d4-88d7-d7e3ff8f9917",
+      "name": "History and Troubleshooting",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Start and prepare\n\nRuns each Monday or manually. Checks the competitor list and destination settings before making an API request.",
+        "height": 640,
+        "width": 780,
+        "color": 7
+      },
+      "id": "f05952a8-ba9a-570f-a122-e4e77087fbe9",
+      "name": "Section Start and Prepare",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Fetch and compare ads\n\nRetrieves all advertisers in one request and compares their ads with saved history. Manual previews stop here without sending or saving.",
+        "height": 640,
+        "width": 740,
+        "color": 7
+      },
+      "id": "4ea9f91f-2f9c-5ad5-8afe-f6664b43dd5b",
+      "name": "Section Fetch and Compare",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Send change alerts\n\nSends one digest through the channel chosen in settings. Quiet runs skip notifications and go straight to saving.",
+        "height": 640,
+        "width": 1140,
+        "color": 7
+      },
+      "id": "2b3ab1f8-1c63-5d5e-b5ea-a058b3f39960",
+      "name": "Section Send Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Save history\n\nStores this check only after delivery succeeds or when no alert is needed.",
+        "height": 640,
+        "width": 300,
+        "color": 7
+      },
+      "id": "e91feb0e-b686-5ba7-982b-c8b84a8475cc",
+      "name": "Section Save History",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2720,
+        -240
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday at 9 AM": {
+      "main": [
+        [
+          {
+            "node": "Set Ad Monitor Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manual Preview": {
+      "main": [
+        [
+          {
+            "node": "Set Ad Monitor Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Ad Monitor Settings": {
+      "main": [
+        [
+          {
+            "node": "Prepare Ad Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Ad Request": {
+      "main": [
+        [
+          {
+            "node": "Fetch Competitor Ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Competitor Ads": {
+      "main": [
+        [
+          {
+            "node": "Detect Ad Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect Ad Changes": {
+      "main": [
+        [
+          {
+            "node": "If This Is a Manual Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If This Is a Manual Preview": {
+      "main": [
+        [
+          {
+            "node": "End Manual Preview",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If There Is an Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If There Is an Alert": {
+      "main": [
+        [
+          {
+            "node": "If Using Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Ad Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Using Slack": {
+      "main": [
+        [
+          {
+            "node": "Send Ad Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Ad Alert via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Ad Alert to Slack": {
+      "main": [
+        [
+          {
+            "node": "If Also Sending Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Also Sending Email": {
+      "main": [
+        [
+          {
+            "node": "Email Ad Alert via Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Ad Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Ad Alert via Gmail": {
+      "main": [
+        [
+          {
+            "node": "Save Ad Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false
+}
