@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07080d">
+<title>Check Company Job Openings for Free | Signal Forge</title>
+<meta name="description" content="Paste a Greenhouse, Lever, Ashby, or Workday URL to see current company job openings and download a CSV. Free, with no signup.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://signalforge.dev/tools/job-checker/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://signalforge.dev/tools/job-checker/">
+<meta property="og:title" content="Check Company Job Openings for Free | Signal Forge">
+<meta property="og:description" content="Paste a Greenhouse, Lever, Ashby, or Workday URL to see current company job openings and download a CSV. Free, with no signup.">
+<meta property="og:image" content="https://signalforge.dev/og-before-after-v3.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Check Company Job Openings for Free | Signal Forge">
+<meta name="twitter:description" content="Paste a Greenhouse, Lever, Ashby, or Workday URL to see current company job openings and download a CSV. Free, with no signup.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="stylesheet" href="/assets/compare.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Career page job checker","url":"https://signalforge.dev/tools/job-checker/","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Paste a Greenhouse, Lever, Ashby, or Workday board URL to see current openings and download a CSV."}
+</script>
+<style>
+.checker-form{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.checker-form input{flex:1 1 280px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#12131d;color:var(--text);font:inherit}
+.checker-form button,.actions button{padding:12px 18px;border:0;border-radius:12px;background:#9333ea;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.checker-form button:disabled,.actions button:disabled{opacity:.55;cursor:not-allowed}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.examples button{background:transparent;border:1px solid var(--line);color:var(--accent);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit}
+#status{min-height:1.5em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.monitor{margin-top:28px;padding:22px;border:1px solid #a855f766;border-radius:16px;background:#12101d}
+.monitor[hidden],#results[hidden],#unavailable[hidden]{display:none}
+.filter{margin:12px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#12131d;color:var(--text);font:inherit;width:min(360px,100%)}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/signalforge-logo.png" alt="">Signal Forge</a></header>
+<main class="wrap">
+<p class="crumbs"><a href="/">Home</a> / Job checker</p>
+<h1 data-copy="h1">Check company job openings</h1>
+<p class="lead" data-copy="lead">Paste a public career-page URL to see current openings. Free, no signup. Up to 50 jobs, and 10 checks per hour.</p>
+<form id="form" class="checker-form">
+<label for="url" class="fine" style="width:100%">Career page or job board URL</label>
+<input id="url" name="url" type="text" inputmode="url" autocomplete="off" placeholder="https://job-boards.greenhouse.io/duolingo" required>
+<button id="submit" type="submit">Check jobs</button>
+</form>
+<div class="examples" aria-label="Example boards">
+<button type="button" data-example="https://job-boards.greenhouse.io/duolingo">Greenhouse example</button>
+<button type="button" data-example="https://jobs.lever.co/palantir">Lever example</button>
+<button type="button" data-example="https://jobs.ashbyhq.com/linear">Ashby example</button>
+</div>
+<details>
+<summary>Supported board URL formats</summary>
+<ul>
+<li>Greenhouse: job-boards.greenhouse.io/company or boards.greenhouse.io/company</li>
+<li>Lever: jobs.lever.co/company or jobs.eu.lever.co/company</li>
+<li>Ashby: jobs.ashbyhq.com/company</li>
+<li>Workday: company.wdN.myworkdayjobs.com/site</li>
+<li>SmartRecruiters, Workable, Recruitee, and BambooHR board URLs</li>
+</ul>
+</details>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="unavailable" class="monitor" hidden>
+<h2>Temporarily unavailable</h2>
+<p data-copy="unavailable">The free job checker is temporarily unavailable. You can still monitor a board with Jobs Monitor.</p>
+<p><a class="btn" href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Jobs Monitor on RapidAPI</a>
+<a href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Jobs Monitor on Apify</a></p>
+</section>
+<section id="results" hidden>
+<p id="summary"></p>
+<label class="fine" for="filter">Filter results</label><br>
+<input id="filter" class="filter" type="search" placeholder="Title, department, or location">
+<div class="table-wrap" tabindex="0">
+<table>
+<caption>Current openings</caption>
+<thead><tr><th>Job title</th><th>Department</th><th>Location</th><th>Posted</th><th>View job</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<div class="actions">
+<button id="csv" type="button">Download CSV</button>
+<button id="copy" type="button">Copy board URL</button>
+</div>
+<div class="monitor">
+<h2 data-copy="cta">Monitor this board automatically</h2>
+<p data-copy="cta-note">Jobs Monitor can check a board on a schedule and report new, updated, or closed jobs.</p>
+<p><a class="btn" href="https://rapidapi.com/signalforgehq1/api/signal-forge-greenhouse-lever-ashby-jobs-api">Monitor this board automatically</a></p>
+<p><a href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Jobs Monitor on Apify</a></p>
+</div>
+</section>
+<p class="fine" data-copy="compliance">This is an automated check of publicly available job listings. Results may be up to 10 minutes old. The original job board is the source of truth. Signal Forge is not affiliated with the employers or job platforms shown.</p>
+</main>
+<footer><div>© 2026 Signal Forge · <a href="/">Home</a> · Questions or a correction? <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a></div></footer>
+<script src="/tools/job-checker/checker.js" defer></script>
+</body>
+</html>
