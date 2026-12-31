@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07080d">
+<title>Greenhouse Jobs to Google Sheets Automatically | Signal Forge</title>
+<meta name="description" content="Send new jobs from Greenhouse career pages to Google Sheets automatically. Set up a daily export with n8n or Google Apps Script and see real job data.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://signalforge.dev/integrations/greenhouse-jobs-to-google-sheets/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://signalforge.dev/integrations/greenhouse-jobs-to-google-sheets/">
+<meta property="og:title" content="Greenhouse Jobs to Google Sheets Automatically | Signal Forge">
+<meta property="og:description" content="Send new jobs from Greenhouse career pages to Google Sheets automatically. Set up a daily export with n8n or Google Apps Script and see real job data.">
+<meta property="og:image" content="https://signalforge.dev/og-before-after-v3.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Greenhouse Jobs to Google Sheets Automatically | Signal Forge">
+<meta name="twitter:description" content="Send new jobs from Greenhouse career pages to Google Sheets automatically. Set up a daily export with n8n or Google Apps Script and see real job data.">
+<meta name="twitter:image" content="https://signalforge.dev/og-before-after-v3.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="stylesheet" href="/assets/compare.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebPage", "name": "Greenhouse Jobs to Google Sheets Automatically | Signal Forge", "description": "Send new jobs from Greenhouse career pages to Google Sheets automatically. Set up a daily export with n8n or Google Apps Script and see real job data.", "url": "https://signalforge.dev/integrations/greenhouse-jobs-to-google-sheets/", "dateModified": "2026-12-30", "publisher": {"@type": "Organization", "name": "Signal Forge", "url": "https://signalforge.dev/", "email": "hello@signalforge.dev"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Signal Forge", "item": "https://signalforge.dev/"}, {"@type": "ListItem", "position": 2, "name": "Greenhouse jobs to Google Sheets", "item": "https://signalforge.dev/integrations/greenhouse-jobs-to-google-sheets/"}]}]</script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/signalforge-logo.png" alt="" width="36" height="36"><span>Signal Forge</span></a></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Greenhouse jobs to Google Sheets</nav>
+<article>
+<h1>Greenhouse jobs to Google Sheets</h1>
+<p class="lead">Signal Forge reads the public Greenhouse job boards you choose. Connect it to n8n and new postings will appear in Google Sheets every morning, without a Greenhouse login or API key.</p>
+
+<h2>How to set up Greenhouse jobs in Google Sheets</h2>
+<p>For a one-time export, run the <a href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Signal Forge jobs scraper on Apify</a> with the input below. In the Input tab, use the JSON view or fill in the equivalent fields. Download the dataset as CSV, then import it into Google Sheets with File &gt; Import.</p>
+<pre><code>{
+  &quot;companies&quot;: [
+    &quot;https://job-boards.greenhouse.io/duolingo&quot;
+  ],
+  &quot;maxJobs&quot;: 10,
+  &quot;includeDescriptions&quot;: false
+}</code></pre>
+<p>To keep the sheet updated automatically:</p>
+<ol>
+<li><strong>Prepare two tabs.</strong> Create a Google Sheet and put each of these headers in its own cell, starting at A1.
+<pre><code>Seen jobs: jobKey, platform, companyName, jobId, title, location, isRemote, url, firstSeenAt
+New jobs:  firstSeenAt, companyName, title, department, location, isRemote, employmentType, compensation, url, applyUrl, jobKey</code></pre></li>
+<li><strong>Import the workflow.</strong> <a href="/assets/templates/signal-forge-jobs-monitor.n8n.json" download>Download the Signal Forge jobs monitor template for n8n</a> and import the JSON file. In <strong>Set Job Monitor Settings</strong>, replace <code>boards</code> with your Greenhouse URLs, separated by commas. Set <code>spreadsheetId</code> to the text between <code>/d/</code> and <code>/edit</code> in your spreadsheet's URL.</li>
+<li><strong>Connect your accounts.</strong> In <strong>Fetch Job Boards from Apify</strong>, create a Header Auth credential with the name <code>Authorization</code> and the value <code>Bearer YOUR_APIFY_TOKEN</code>, using your own token. Select your Google account in all three Google Sheets nodes. If you only want the spreadsheet, delete <strong>Send Job Digest to Slack</strong> and <strong>Email Job Digest via Gmail</strong>; otherwise, set up those notifications too.</li>
+<li><strong>Choose how the sheet starts.</strong> The first run records current jobs in <strong>Seen jobs</strong> and leaves <strong>New jobs</strong> empty. Set <code>sendFirstRunDigest</code> to <code>true</code> before starting if you also want today's openings added to <strong>New jobs</strong>. Execute <strong>Run Manual Test</strong> and check the tabs.</li>
+<li><strong>Schedule it.</strong> Choose a time zone in the workflow settings, save, and publish. The workflow runs daily at 9 AM and appends only jobs it hasn't recorded before.</li>
+</ol>
+
+<h2>Example output</h2>
+<p>Here are the first four jobs from a real run on Duolingo's Greenhouse board on December 30, 2026. Each title links to the application page.</p>
+<p class="scroll-hint">Scroll horizontally to see all columns.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Duolingo jobs from Greenhouse"><table><caption>Duolingo jobs from Greenhouse</caption><thead><tr><th scope="col">Job title</th><th scope="col">Department</th><th scope="col">Location</th><th scope="col">Compensation</th><th scope="col">Published</th></tr></thead><tbody><tr><td><a href="https://careers.duolingo.com/jobs/8851677002?gh_jid=8851677002">Ad Sales Lead, Programmatic</a></td><td>Business Development</td><td>New York, NY</td><td>USD 152,000–228,000</td><td>2026-09-28</td></tr><tr><td><a href="https://careers.duolingo.com/jobs/8881612002?gh_jid=8881612002">AI Research Engineer, New PhD Graduate</a></td><td>University</td><td>New York, NY; Pittsburgh, PA</td><td>USD 137,700–186,300</td><td>2026-10-12</td></tr><tr><td><a href="https://careers.duolingo.com/jobs/8928712002?gh_jid=8928712002">AI Research Intern (PhD)</a></td><td>University</td><td>New York, NY; Pittsburgh, PA</td><td>USD 67–69</td><td>2026-11-06</td></tr><tr><td><a href="https://careers.duolingo.com/jobs/8943317002?gh_jid=8943317002">Associate Creative Director</a></td><td>Marketing and Communications</td><td>New York, NY</td><td>USD 163,200–244,800</td><td>2026-11-13</td></tr></tbody></table></div>
+<p>A selection of fields from the first record:</p>
+<pre><code>{
+  &quot;platform&quot;: &quot;greenhouse&quot;,
+  &quot;companyName&quot;: &quot;Duolingo&quot;,
+  &quot;jobId&quot;: &quot;8851677002&quot;,
+  &quot;title&quot;: &quot;Ad Sales Lead, Programmatic&quot;,
+  &quot;location&quot;: &quot;New York, NY&quot;,
+  &quot;publishedAt&quot;: &quot;2026-09-28T13:09:53Z&quot;,
+  &quot;applyUrl&quot;: &quot;https://careers.duolingo.com/jobs/8851677002?gh_jid=8851677002&quot;
+}</code></pre>
+<p>That run illustrates a common setup problem. The input contained three companies and <code>maxJobs</code> was 10. Duolingo had 61 jobs, and all ten returned records came from that first board. Boards are read in the order you list them, so raise <code>maxJobs</code> when adding more companies. A value of 0 means no overall limit. You can also set <code>maxJobsPerBoard</code> to split a limited run across companies.</p>
+
+<h2>Choose which jobs to collect</h2>
+<p>The n8n settings pass <code>keywords</code>, <code>excludeKeywords</code>, <code>locations</code>, <code>remoteOnly</code> and <code>employmentTypes</code> to the actor. Keywords match the job title, department or team, ignoring capitalization. For instance, set <code>keywords</code> to <code>engineer</code> and <code>locations</code> to <code>New York</code>. Remote-only filtering excludes hybrid jobs.</p>
+<p>Use the job board itself, such as <code>https://job-boards.greenhouse.io/duolingo</code>. The older <code>boards.greenhouse.io</code> format also works. You can mix in companies that use Lever, Ashby, Workday, SmartRecruiters, Workable, Recruitee or BambooHR; their jobs go into the same columns.</p>
+
+<h2>A lower-cost option using Google Apps Script</h2>
+<p>The n8n workflow fetches matching jobs on every run and then checks your spreadsheet for duplicates. Apify therefore charges for all the jobs it returns, including ones already in your sheet. If you have a large board that changes slowly, the actor's <code>newJobsOnly</code> option costs less because it returns only new postings.</p>
+<p>This alternative runs inside Google Sheets and doesn't need n8n:</p>
+<ol>
+<li>Open a Google Sheet and choose <strong>Extensions &gt; Apps Script</strong>. Paste the script and replace the company URL.</li>
+<li>Under the script project's <strong>Project Settings</strong>, add a script property called <code>APIFY_TOKEN</code> with your Apify API token.</li>
+<li>Run <code>appendNewGreenhouseJobs</code> and grant access when Google asks. The script creates a <strong>Greenhouse jobs</strong> tab.</li>
+<li>Under <strong>Triggers</strong>, add a daily time-driven trigger for <code>appendNewGreenhouseJobs</code>.</li>
+</ol>
+<pre><code>// Add this script from Extensions &gt; Apps Script in a Google Sheet.
+// In Project Settings &gt; Script Properties, add APIFY_TOKEN.
+function appendNewGreenhouseJobs() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) throw new Error(&#x27;Another sync is still running.&#x27;);
+  try {
+    const token = PropertiesService.getScriptProperties().getProperty(&#x27;APIFY_TOKEN&#x27;);
+    if (!token) throw new Error(&#x27;Set the APIFY_TOKEN script property first.&#x27;);
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    const headers = [&#x27;jobId&#x27;, &#x27;companyName&#x27;, &#x27;title&#x27;, &#x27;department&#x27;, &#x27;location&#x27;, &#x27;compensation&#x27;, &#x27;publishedAt&#x27;, &#x27;applyUrl&#x27;];
+    let sheet = book.getSheetByName(&#x27;Greenhouse jobs&#x27;);
+    if (!sheet) {
+      sheet = book.insertSheet(&#x27;Greenhouse jobs&#x27;);
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    }
+
+    const input = {
+      companies: [&#x27;https://job-boards.greenhouse.io/duolingo&#x27;],
+      keywords: [],
+      excludeKeywords: [&#x27;intern&#x27;],
+      newJobsOnly: true,
+      emitInitialJobs: true,
+      stateStoreName: &#x27;greenhouse-google-sheets&#x27;,
+      maxJobs: 0,
+      includeDescriptions: false
+    };
+    const response = UrlFetchApp.fetch(
+      &#x27;https://api.apify.com/v2/actors/signalforge_hq~career-site-jobs-monitor/run-sync-get-dataset-items?timeout=280&amp;maxTotalChargeUsd=0.25&#x27;,
+      {
+        method: &#x27;post&#x27;,
+        contentType: &#x27;application/json&#x27;,
+        headers: { Authorization: &#x27;Bearer &#x27; + token },
+        payload: JSON.stringify(input),
+        muteHttpExceptions: true
+      }
+    );
+    const code = response.getResponseCode();
+    if (code &lt; 200 || code &gt;= 300) {
+      throw new Error(&#x27;Apify returned HTTP &#x27; + code + &#x27;. Check the run in Apify Console.&#x27;);
+    }
+    const jobs = JSON.parse(response.getContentText() || &#x27;[]&#x27;);
+    if (!Array.isArray(jobs)) throw new Error(&#x27;Apify did not return a list of jobs.&#x27;);
+    if (jobs.length === 0) return;
+
+    const rows = jobs.map(job =&gt; [
+      job.jobId,
+      job.companyName,
+      job.title,
+      job.department,
+      job.location,
+      job.compensation ? job.compensation.summary : &#x27;&#x27;,
+      job.publishedAt,
+      job.applyUrl
+    ].map(value =&gt; value == null ? &#x27;&#x27; : String(value)));
+
+    const range = sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, headers.length);
+    range.setNumberFormat(&#x27;@&#x27;);
+    range.setValues(rows);
+  } finally {
+    lock.releaseLock();
+  }
+}</code></pre>
+<p>The script adds current jobs on its first run. Change <code>emitInitialJobs</code> to <code>false</code> to save a free baseline instead. Keep the same <code>stateStoreName</code> for later runs, and give each independent spreadsheet its own name. Each run has a $0.25 spending cap. Jobs held back by the spending or output limit are returned on a later run.</p>
+<p>If Apify returns jobs but the connection or the write to Google Sheets fails, the actor won't send those jobs again. You'll still find them in that run's dataset in Apify Console, from where you can import the missing rows.</p>
+
+<h2>Pricing</h2>
+<p>Signal Forge costs <strong>$1.40 per 1,000 jobs</strong> on Apify, checked on <time datetime="2026-12-30">December 30, 2026</time>. There is no start fee, and you can try it with Apify's free monthly credit. Every job returned by Apify is charged; filtered-out jobs are free.</p>
+<p>For a board with 61 matching jobs, a daily n8n run that returns all 61 costs $0.0854 per day, or about $2.56 over 30 days, assuming the number stays the same. With the Apps Script, the same initial export costs $0.0854, and each later run charges only for new jobs. Neither option marks closed jobs in the spreadsheet; both keep a log of jobs as they find them.</p>
+<p>If a company is missing, open the latest run in Apify and check <code>SUMMARY</code> in its key-value store. Failed boards are listed there. Compensation appears only when the employer publishes it.</p>
+<p>Want to see how this compares with other tools? Read our <a href="/compare/greenhouse-lever-workday-jobs-scraper/">comparison of Greenhouse, Lever and Workday jobs scrapers</a>, including prices per 1,000 jobs and the platforms each tool covers.</p>
+
+<section class="cta">
+<h2>Export your Greenhouse jobs</h2>
+<p>Start with one Greenhouse board and a small limit to see which fields your companies publish.</p>
+<a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Try it on Apify</a>
+</section>
+<p class="note">Need help with your setup? Email <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a>.</p>
+</article>
+<nav class="related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="/integrations/workday-jobs-to-slack/">Workday job alerts in Slack</a></li><li><a href="/compare/greenhouse-lever-workday-jobs-scraper/">Compare Greenhouse, Lever and Workday jobs scrapers</a></li><li><a href="/n8n-templates/">More n8n templates</a></li></ul></nav>
+<p class="fine">Signal Forge is an independent service and is not affiliated with the companies or products named on this page.</p>
+</main>
+<footer><div>© 2026 Signal Forge · <a href="/">Home</a> · Questions or a correction? <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a></div></footer>
+</body>
+</html>

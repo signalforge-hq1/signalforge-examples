@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07080d">
+<title>Workday Job Alerts in Slack for New Openings | Signal Forge</title>
+<meta name="description" content="Get Slack alerts for new jobs on Workday career sites. Follow specific companies, filter by role or location, and receive a daily digest with n8n.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://signalforge.dev/integrations/workday-jobs-to-slack/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://signalforge.dev/integrations/workday-jobs-to-slack/">
+<meta property="og:title" content="Workday Job Alerts in Slack for New Openings | Signal Forge">
+<meta property="og:description" content="Get Slack alerts for new jobs on Workday career sites. Follow specific companies, filter by role or location, and receive a daily digest with n8n.">
+<meta property="og:image" content="https://signalforge.dev/og-before-after-v3.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Workday Job Alerts in Slack for New Openings | Signal Forge">
+<meta name="twitter:description" content="Get Slack alerts for new jobs on Workday career sites. Follow specific companies, filter by role or location, and receive a daily digest with n8n.">
+<meta name="twitter:image" content="https://signalforge.dev/og-before-after-v3.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="stylesheet" href="/assets/compare.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebPage", "name": "Workday Job Alerts in Slack for New Openings | Signal Forge", "description": "Get Slack alerts for new jobs on Workday career sites. Follow specific companies, filter by role or location, and receive a daily digest with n8n.", "url": "https://signalforge.dev/integrations/workday-jobs-to-slack/", "dateModified": "2026-12-30", "publisher": {"@type": "Organization", "name": "Signal Forge", "url": "https://signalforge.dev/", "email": "hello@signalforge.dev"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Signal Forge", "item": "https://signalforge.dev/"}, {"@type": "ListItem", "position": 2, "name": "Workday jobs to Slack", "item": "https://signalforge.dev/integrations/workday-jobs-to-slack/"}]}]</script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/signalforge-logo.png" alt="" width="36" height="36"><span>Signal Forge</span></a></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Workday jobs to Slack</nav>
+<article>
+<h1>Workday job alerts in Slack</h1>
+<p class="lead">Get a Slack message when companies post new jobs on their public Workday career sites. Signal Forge checks the career sites you choose, and the n8n workflow below sends one daily digest of new openings.</p>
+
+<h2>How to set up Workday job alerts in Slack</h2>
+<p>First, test each Workday site in <a href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Signal Forge's jobs scraper on Apify</a>. Some Workday sites block automated requests, so it's worth checking yours before you schedule anything. Paste this into the JSON input view, or enter the same values in the Input tab:</p>
+<pre><code>{
+  &quot;companies&quot;: [
+    &quot;https://salesforce.wd12.myworkdayjobs.com/External_Career_Site&quot;
+  ],
+  &quot;maxJobs&quot;: 5
+}</code></pre>
+<ol>
+<li><strong>Copy the career site address.</strong> Workday addresses include a host and a career site name, for example <code>https://salesforce.wd12.myworkdayjobs.com/External_Career_Site</code>. Addresses with a language segment, such as <code>/en-US/External_Career_Site</code>, also work. An employer can have several career sites; add each one you want to watch.</li>
+<li><strong>Prepare the spreadsheet that remembers jobs.</strong> Even if the alerts themselves go to Slack, this workflow uses Google Sheets to avoid sending the same job twice. Create two tabs with these column headers starting at A1:
+<pre><code>Seen jobs: jobKey, platform, companyName, jobId, title, location, isRemote, url, firstSeenAt
+New jobs:  firstSeenAt, companyName, title, department, location, isRemote, employmentType, compensation, url, applyUrl, jobKey</code></pre></li>
+<li><strong>Import and configure the workflow.</strong> <a href="/assets/templates/signal-forge-jobs-monitor.n8n.json" download>Download the Signal Forge job alerts template for n8n</a> and import it. In <strong>Set Job Monitor Settings</strong>, put your Workday URLs in <code>boards</code> and set <code>spreadsheetId</code>. The template starts with a <code>maxJobs</code> limit of 100; raise it or set it to 0 to read every matching job.</li>
+<li><strong>Connect Apify, Google Sheets and Slack.</strong> Add a Header Auth credential to <strong>Fetch Job Boards from Apify</strong>: the name is <code>Authorization</code> and the value is <code>Bearer YOUR_APIFY_TOKEN</code>, with your token. Select your Google account in the three Sheets nodes. In <strong>Send Job Digest to Slack</strong>, add Slack credentials and choose a channel. If you use a Slack bot, add it to that channel. Delete <strong>Email Job Digest via Gmail</strong> if you don't want email copies.</li>
+<li><strong>Test and publish.</strong> Execute <strong>Run Manual Test</strong>. The first run saves current jobs without posting to Slack. Set <code>sendFirstRunDigest</code> to <code>true</code> before that run if you'd like an initial message. Then save and publish the workflow to run it daily at 9 AM in the workflow's time zone.</li>
+</ol>
+
+<h2>Example output</h2>
+<p>A real run on December 30, 2026 returned these three records from Salesforce's Workday site for new graduates. This was the first run of that monitor, with initial jobs enabled, so all three are marked <code>new</code>.</p>
+<p class="scroll-hint">Scroll horizontally to see all columns.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Salesforce jobs from Workday"><table><caption>Salesforce jobs from Workday</caption><thead><tr><th scope="col">Job title</th><th scope="col">Company</th><th scope="col">Location</th><th scope="col">Employment type</th><th scope="col">Status</th></tr></thead><tbody><tr><td><a href="https://salesforce.wd12.myworkdayjobs.com/Futureforce_NewGradRoles/job/California---San-Francisco/Associate-Product-Designer--Slack--Early-Career-_JR371696-3">Associate Product Designer, Slack (Early Career)</a></td><td>Salesforce, Inc.</td><td>California - San Francisco</td><td>Full-time</td><td>new</td></tr><tr><td><a href="https://salesforce.wd12.myworkdayjobs.com/Futureforce_NewGradRoles/job/Illinois---Chicago/Sales-Development-Representative--Nonprofit--Early-Career-_JR371338">Sales Development Representative, Nonprofit (Early Career)</a></td><td>Salesforce, Inc.</td><td>Illinois - Chicago</td><td>Full-time</td><td>new</td></tr><tr><td><a href="https://salesforce.wd12.myworkdayjobs.com/Futureforce_NewGradRoles/job/Illinois---Chicago/Business-Development-Associate_JR347430">Business Development Associate, Early Career</a></td><td>Salesforce, Inc.</td><td>Illinois - Chicago</td><td>Full-time</td><td>new</td></tr></tbody></table></div>
+<p>The n8n digest shows each job's title, location and link, grouped by company. Here's one of those records with the fields used in an alert:</p>
+<pre><code>{
+  &quot;companyName&quot;: &quot;Salesforce, Inc.&quot;,
+  &quot;title&quot;: &quot;Associate Product Designer, Slack (Early Career)&quot;,
+  &quot;location&quot;: &quot;California - San Francisco&quot;,
+  &quot;secondaryLocations&quot;: [
+    &quot;New York - New York&quot;
+  ],
+  &quot;employmentType&quot;: &quot;Full-time&quot;,
+  &quot;url&quot;: &quot;https://salesforce.wd12.myworkdayjobs.com/Futureforce_NewGradRoles/job/California---San-Francisco/Associate-Product-Designer--Slack--Early-Career-_JR371696-3&quot;,
+  &quot;changeStatus&quot;: &quot;new&quot;
+}</code></pre>
+<p>The same run stopped at its limit of three jobs. Salesforce's new-graduate site had 14 jobs, and the remaining 11 stayed pending for the next run. In monitoring mode, jobs that exceed the output limit aren't lost; later runs deliver them.</p>
+
+<h2>Keep the channel quiet</h2>
+<p>Add filters in <strong>Set Job Monitor Settings</strong>. Use <code>keywords</code> for words in the title, department or team, <code>excludeKeywords</code> to leave out roles such as internships, and <code>locations</code> to watch specific places. The workflow sends nothing on days when it finds no new matching jobs. Each digest lists up to 15 jobs per company and points to the <strong>New jobs</strong> tab for the rest.</p>
+<p>You can change <strong>Every Day at 9 AM</strong> to another time or run more often. Set <code>maxChargeUsd</code> to cap what a single run can spend. The workflow tracks new jobs; it doesn't send messages when a job is edited or closed.</p>
+
+<h2>Send alerts with Python and pay only for new jobs</h2>
+<p>The n8n template retrieves the matching jobs each day and uses Google Sheets to find new ones. Every retrieved job is billed. For large Workday sites, let the actor track new jobs with <code>newJobsOnly</code> instead. This Python 3 script sends the results to a <a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/">Slack incoming webhook</a> and uses only the standard library.</p>
+<pre><code>import json
+import os
+import urllib.request
+
+
+def post(url, body, headers=None):
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode(&quot;utf-8&quot;),
+        headers={&quot;Content-Type&quot;: &quot;application/json&quot;, **(headers or {})},
+        method=&quot;POST&quot;,
+    )
+    with urllib.request.urlopen(request, timeout=300) as response:
+        return response.read()
+
+
+def escape(value):
+    return str(value or &quot;&quot;).replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;)
+
+
+def main():
+    token = os.environ[&quot;APIFY_TOKEN&quot;]
+    webhook = os.environ[&quot;SLACK_WEBHOOK_URL&quot;]
+    job_input = {
+        &quot;companies&quot;: [
+            &quot;https://salesforce.wd12.myworkdayjobs.com/External_Career_Site&quot;
+        ],
+        &quot;keywords&quot;: [&quot;engineer&quot;],
+        &quot;excludeKeywords&quot;: [&quot;intern&quot;],
+        &quot;newJobsOnly&quot;: True,
+        &quot;emitInitialJobs&quot;: False,
+        &quot;stateStoreName&quot;: &quot;workday-slack-alerts&quot;,
+        &quot;maxJobs&quot;: 50,
+    }
+    jobs = json.loads(post(
+        &quot;https://api.apify.com/v2/actors/signalforge_hq~career-site-jobs-monitor/&quot;
+        &quot;run-sync-get-dataset-items?timeout=280&amp;maxTotalChargeUsd=0.25&quot;,
+        job_input,
+        {&quot;Authorization&quot;: &quot;Bearer &quot; + token},
+    ))
+    if not jobs:
+        print(&quot;No new jobs returned. Check the run&#x27;s SUMMARY record for board errors.&quot;)
+        return
+
+    # Send small batches so a busy day doesn&#x27;t produce one oversized message.
+    for start in range(0, len(jobs), 10):
+        lines = []
+        for job in jobs[start:start + 10]:
+            title = escape(job.get(&quot;title&quot;))
+            url = job.get(&quot;url&quot;) or &quot;&quot;
+            link = f&quot;&lt;{escape(url).replace(&#x27;|&#x27;, &#x27;%7C&#x27;)}|{title}&gt;&quot; if url.startswith(&quot;https://&quot;) else title
+            company = escape(job.get(&quot;companyName&quot;))
+            location = escape(job.get(&quot;location&quot;))
+            lines.append(&quot;• &quot; + link + &quot; — &quot; + company + (&quot; — &quot; + location if location else &quot;&quot;))
+        post(webhook, {&quot;text&quot;: &quot;*New Workday jobs*\n&quot; + &quot;\n&quot;.join(lines)})
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+<p>Save it as <code>workday_slack.py</code>, set the <code>APIFY_TOKEN</code> and <code>SLACK_WEBHOOK_URL</code> environment variables, and run it from cron or another scheduler. Don't start another run until the previous one finishes. With <code>emitInitialJobs</code> set to <code>false</code>, the first run records the current jobs for free. Later runs return up to 50 new jobs, within a $0.25 spending cap.</p>
+<p>If Slack rejects a message, the jobs are still available in the Apify run's dataset, but the next monitoring run won't return them again. Resend those from the saved dataset.</p>
+
+<h2>Pricing</h2>
+<p>Signal Forge costs <strong>$1.40 per 1,000 jobs</strong> on Apify, checked on <time datetime="2026-12-30">December 30, 2026</time>. There is no start fee, and you can try it with Apify's free monthly credit. Every job returned by Apify is charged; filtered-out jobs are free.</p>
+<p>Use filters to reduce the number of jobs returned. If the n8n workflow returns 100 matching jobs every day, that's $0.14 per day. If a <code>newJobsOnly</code> run returns no jobs because nothing new was posted, it has no job charge.</p>
+
+<h2>Workday sites that block requests</h2>
+<p>Some Workday sites, often those on <code>wd1</code>, <code>wd3</code> and <code>wd5</code> hosts, use Cloudflare protection that blocks automated requests. Those boards fail with an HTTP 429 error and aren't charged. Other sites, such as the Salesforce <code>wd12</code> site above, have worked in our tests. Failed boards appear in the <code>SUMMARY</code> record of the run's key-value store, not in the job results.</p>
+<p>Want to see how this compares with other tools? Read our <a href="/compare/greenhouse-lever-workday-jobs-scraper/">comparison of Greenhouse, Lever and Workday jobs scrapers</a>, including prices per 1,000 jobs and the platforms each tool covers.</p>
+
+<section class="cta">
+<h2>Watch Workday career sites</h2>
+<p>Test a Workday career site with a few jobs before setting up your Slack alerts.</p>
+<a class="btn" href="https://apify.com/signalforge_hq/career-site-jobs-monitor">Try it on Apify</a>
+</section>
+<p class="note">Need help with your setup? Email <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a>.</p>
+</article>
+<nav class="related" aria-label="Related guides"><h2>Related guides</h2><ul><li><a href="/integrations/greenhouse-jobs-to-google-sheets/">Greenhouse jobs to Google Sheets</a></li><li><a href="/compare/greenhouse-lever-workday-jobs-scraper/">Compare Greenhouse, Lever and Workday jobs scrapers</a></li><li><a href="/n8n-templates/">More n8n templates</a></li></ul></nav>
+<p class="fine">Signal Forge is an independent service and is not affiliated with the companies or products named on this page.</p>
+</main>
+<footer><div>© 2026 Signal Forge · <a href="/">Home</a> · Questions or a correction? <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a></div></footer>
+</body>
+</html>
