@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07080d">
+<title>Free Competitor Ad Checker | Signal Forge</title>
+<meta name="description" content="Enter a competitor's domain or name to see up to 10 of its current Google ads. Free, with no signup.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://signalforge.dev/tools/competitor-ad-checker/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://signalforge.dev/tools/competitor-ad-checker/">
+<meta property="og:title" content="Free Competitor Ad Checker | Signal Forge">
+<meta property="og:description" content="Enter a competitor's domain or name to see up to 10 of its current Google ads. Free, with no signup.">
+<meta property="og:image" content="https://signalforge.dev/og-before-after-v3.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="stylesheet" href="/assets/compare.css">
+<style>
+.checker-form{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.checker-form input{flex:1 1 280px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#12131d;color:var(--text);font:inherit}
+.checker-form button,.actions button{padding:12px 18px;border:0;border-radius:12px;background:#9333ea;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.checker-form button:disabled,.actions button:disabled{opacity:.55;cursor:not-allowed}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.examples button{background:transparent;border:1px solid var(--line);color:var(--accent);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit}
+#status{min-height:1.5em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.monitor{margin-top:28px;padding:22px;border:1px solid #a855f766;border-radius:16px;background:#12101d}
+.monitor[hidden],#results[hidden],#unavailable[hidden]{display:none}
+.ads-table{min-width:820px}
+.ads-table .nowrap{white-space:nowrap;overflow-wrap:normal}
+.ads-table .nowrap a{white-space:nowrap;overflow-wrap:normal}
+.ads-table td.ad-text{min-width:280px;max-width:460px}
+#scroll-hint{display:none;margin:16px 0 -12px;color:var(--accent);font-size:.9rem;font-weight:600}
+.monitor h2{margin-top:0}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.cta-board{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;flex:1 1 320px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b0a12}
+.cta-board .fine{width:100%}
+#checked-advertiser{overflow-wrap:anywhere;font-size:.9rem;min-width:0}
+.cta-board button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+#copy-status{margin:8px 0 0;font-size:.85rem}
+#copy-status:empty{display:none}
+@media(max-width:900px){#scroll-hint{display:block}#results .table-wrap{-webkit-overflow-scrolling:touch}}
+.checker-info{margin-top:40px}
+.checker-info h2{margin-top:0}
+.checker-info h3{font-size:1.1rem;margin:24px 0 8px}
+#retry-wrap[hidden]{display:none}
+#retry{padding:10px 18px;border:0;border-radius:12px;background:#9333ea;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#results.empty .table-wrap,#results.empty #scroll-hint,#results.empty .actions{display:none!important}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/signalforge-logo.png" alt="">Signal Forge</a></header>
+<main class="wrap">
+<p class="crumbs"><a href="/">Home</a> / Competitor ad checker</p>
+<h1 data-copy="h1">See a competitor's current Google ads</h1>
+<p class="lead" data-copy="lead">Enter a competitor's domain or advertiser name to see up to 10 of its current Google ads, with the ad text, format, and the dates it was first and last shown. It's free and you don't need an account.</p>
+<form id="form" class="checker-form">
+<label for="advertiser" class="fine" style="width:100%">Advertiser domain or name</label>
+<input id="advertiser" name="advertiser" type="text" autocomplete="off" placeholder="shopify.com" maxlength="200" required>
+<button id="submit" type="submit">Check ads</button>
+</form>
+<div class="examples" aria-label="Example advertisers">
+<button type="button" data-example="shopify.com">shopify.com</button>
+<button type="button" data-example="hubspot.com">hubspot.com</button>
+<button type="button" data-example="notion.so">notion.so</button>
+</div>
+<p class="fine" id="limits">Free limit: 3 checks per IP address per hour and 5 per day. Across all visitors, the checker runs up to 20 new checks per UTC day; recently checked advertisers may still return saved results for up to 24 hours.</p>
+<p id="status" role="status" aria-live="polite"></p>
+<p id="retry-wrap" hidden><button id="retry" type="button">Try again</button></p>
+<section id="unavailable" class="monitor" hidden>
+<h2>Temporarily unavailable</h2>
+<p id="unavailable-message" role="status">The ad checker is temporarily unavailable. Try again shortly.</p>
+<p data-copy="unavailable">You can still monitor competitors with the Competitor Ad Monitor.</p>
+<p><a class="btn" data-monitor-link href="https://rapidapi.com/signalforgehq1/api/google-ads-transparency-scraper-competitor-ad-monitor-api">Monitor these weekly</a></p>
+</section>
+<section id="results" hidden>
+<p id="summary"></p>
+<p id="scroll-hint">Swipe or scroll horizontally to see all columns →</p>
+<div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-label="Competitor ads" aria-describedby="scroll-hint">
+<table class="ads-table">
+<caption>Current Google ads</caption>
+<thead><tr><th>Ad text</th><th>Advertiser</th><th>Format</th><th class="nowrap">First shown</th><th class="nowrap">Last shown</th><th class="nowrap">View ad</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<div class="actions">
+<button id="csv" type="button">Download CSV</button>
+</div>
+<div class="monitor">
+<h2 data-copy="cta">Get alerted when this competitor launches new ads</h2>
+<p data-copy="cta-note">The Competitor Ad Monitor checks an advertiser on a schedule and reports new, still-running, and possibly stopped ads.</p>
+<div class="cta-row">
+<a class="btn" data-monitor-link href="https://rapidapi.com/signalforgehq1/api/google-ads-transparency-scraper-competitor-ad-monitor-api">Monitor these weekly</a>
+<div class="cta-board">
+<span class="fine">Checked advertiser</span>
+<code id="checked-advertiser"></code>
+<button id="copy" type="button">Copy advertiser</button>
+<p id="copy-status" role="status" aria-live="polite"></p>
+<span class="fine">Copy this and paste it into the monitor's targets.</span>
+</div>
+</div>
+</div>
+</section>
+<section class="checker-info" id="how-it-works">
+<h2>How it works</h2>
+<ol>
+<li><strong>Enter an advertiser.</strong> Use the competitor's domain, such as shopify.com, or its advertiser name. To try it first, pick an example; picking an example doesn't use a check.</li>
+<li><strong>Click Check ads.</strong> A new check takes about 20 seconds. The checker shows up to 10 current Google ads.</li>
+<li><strong>Review or download.</strong> Open any ad on Google's Ads Transparency Center, or download the rows as a CSV.</li>
+</ol>
+</section>
+<section class="checker-info" id="faq">
+<h2>Frequently asked questions</h2>
+<h3>Why is the ad text empty for some ads?</h3>
+<p>Some image ads don't include readable text. The format and dates are still shown, and you can open the ad on Google's Ads Transparency Center.</p>
+<h3>How current are the results?</h3>
+<p>Results are saved for up to 24 hours, so a repeat check of the same advertiser may show ads from earlier in the day.</p>
+<h3>Which region does it check?</h3>
+<p>The free check looks at ads shown in the United States.</p>
+</section>
+<p class="fine" data-copy="compliance">This is an automated check of Google's public Ads Transparency Center. Results may be up to 24 hours old and may be incomplete; Google's Ads Transparency Center is the source of truth. Signal Forge is not affiliated with or endorsed by Google or the advertisers shown.</p>
+<p class="fine" data-copy="support">Send removal or support requests to <a href="mailto:support@signalforge.dev">support@signalforge.dev</a>.</p>
+</main>
+<footer><div>© 2026 Signal Forge · <a href="/">Home</a> · Questions or a correction? <a href="mailto:hello@signalforge.dev">hello@signalforge.dev</a></div></footer>
+<script src="/tools/competitor-ad-checker/checker.js?v=20261231-1" defer></script>
+</body>
+</html>
