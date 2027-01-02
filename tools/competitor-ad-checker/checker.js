@@ -1,6 +1,6 @@
 const API = "https://signalforge-api-dag5.onrender.com";
 // Swap this single constant to the Apify listing URL once the ad monitor is public on Apify.
-const MONITOR_URL = "https://rapidapi.com/signalforgehq1/api/google-ads-transparency-scraper-competitor-ad-monitor-api";
+const MONITOR_URL = "https://apify.com/signalforge_hq/competitor-ad-monitor";
 
 const form = document.getElementById("form");
 const input = document.getElementById("advertiser");
